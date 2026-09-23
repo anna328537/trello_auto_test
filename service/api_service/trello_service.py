@@ -1,0 +1,59 @@
+from api_object.operation.operation_trello import TrelloOperation
+from api_object.model.trello_card_respond import TrelloCardResponse
+
+
+class TrelloService:
+    def __init__(self, api_root_url, auth_params):
+        # self.api_root_url = api_root_url
+        self.operation = TrelloOperation(api_root_url, auth_params)
+
+    # def get_board_and_verify(self, board_id):
+    #     res = self.operation.get_board(board_id)
+    #     assert res.status_code == 200
+    #
+    # def get_lists_on_a_board_and_verify(self):
+
+    def create_card_and_verify(self, list_id, card_name):
+        card_model = self.operation.create_card(list_id=list_id, card_name=card_name)
+        # 因為我在 operation_trello.py 的 create_card 已經轉換好 model 了(model_validate(res.json()))
+        # 所以我下方可以直接用.的點到model內的變數 name
+        assert card_model.name == card_name
+        # assert res.status_code == 200
+        return card_model.card_id
+
+    def update_card_and_verify(self, new_name, card_id):
+        assert self.operation.update_card(card_name=new_name, card_id=card_id).status_code == 200
+
+    def get_card_and_verify(self, card_id):
+        assert self.operation.get_card(card_id=card_id).status_code == 200
+
+    def delete_card_and_verify(self, card_id):
+        assert self.operation.delete_card(card_id=card_id).status_code == 200
+        print(self.operation.get_card(card_id=card_id).status_code)
+        # 實際上我有刪成功，但她還是會給我200
+
+    def full_card_crud_flow(self, list_id, initial_name, updated_name):
+        create_res = self.operation.create_card(list_id=list_id,card_name=initial_name)
+        card_id = create_res.json()['id']
+        # card_model = TrelloCardResponse.model_validate(create_res.json())
+        self.get_card_and_verify(card_id=card_id)
+        self.update_card_and_verify(new_name=updated_name, card_id=card_id)
+        self.delete_card_and_verify(card_id=card_id)
+
+
+    # def create_list_and_verify(self):
+    #     list_name = "test list3333"
+    #     res = self.operation.create_list(list_name)
+    #     assert res.status_code == 200
+    #     return res.json()
+
+
+    def create_list_and_card_and_verify(self,board_id, list_name, card_name):
+        res = self.operation.create_list(board_id, list_name)
+        list_id = res.json()['id']
+        assert res.status_code == 200
+        assert self.operation.create_card(list_id, card_name).status_code == 200
+
+#
+
+

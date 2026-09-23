@@ -1,0 +1,44 @@
+from api_object.api.api_trello import TrelloAPI
+from api_object.model.api_get_board import TrelloBoardResponse, TrelloCreateCardRequest
+from api_object.model.trello_card_respond import TrelloCardResponse
+
+class TrelloOperation(TrelloAPI):
+
+    def __init__(self, api_root_url: str, auth_params):
+        super().__init__(api_root_url, auth_params)
+
+
+    def get_board(self, board_id):
+        headers = {"Content-Type": "application/json"}
+        return self.get_read_board(headers=headers, board_id=board_id)
+
+    def get_lists_on_a_board(self, board_id):
+        headers = {"Content-Type": "application/json"}
+        return self.get_read_lists_on_a_board(headers=headers, board_id=board_id)
+
+    def create_list(self, board_id, list_name):
+        headers = {"Content-Type": "application/json"}
+        json_body = {"idBoard": board_id,'name':list_name}
+        return self.post_create_list(headers=headers, json_body=json_body)
+
+    def create_card(self, list_id, card_name):
+        headers = {"Content-Type": "application/json"}
+        # json_body= {"idList": "6aa92904ccda231352ecc899", "name": card_name}
+        json_body = {"idList": list_id, "name": card_name}
+        res = self.post_create_card(headers=headers, json_body=json_body)
+        return TrelloCardResponse.model_validate(res.json())
+    #   Operation — 層是「怎麼組 payload、!!回什麼!!」
+    #   所以!!!我在這裡把 respond 的 json 資料轉換成 trello_card_respond.py 檔案內用 pydantic 統一定義好的 資料模組(model)
+
+    def update_card(self, card_name, card_id):
+        headers = {"Content-Type": "application/json"}
+        json_body = { "name":  card_name}
+        return self.put_update_card(headers=headers, json_body=json_body, card_id=card_id)
+
+    def get_card(self, card_id):
+        headers = {"Content-Type": "application/json"}
+        return  self.get_read_card(headers=headers, card_id = card_id)
+
+    def delete_card(self, card_id):
+        headers = {"Content-Type": "application/json"}
+        return self.del_delete_card(headers=headers, card_id= card_id)

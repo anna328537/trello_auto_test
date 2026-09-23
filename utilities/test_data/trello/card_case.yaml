@@ -1,0 +1,26 @@
+create_card_cases:
+  - name: 中文名稱卡片
+    desc: 這是中文描述
+    expected_status: 200
+
+  - name: English Card
+    desc: English description
+    expected_status: 200
+
+  - name: "Card with \u26a0 special char \u2728"
+    desc: 含特殊字元的名稱
+    expected_status: 200
+
+  - name: ""
+    desc: 空名稱測試
+    expected_status: 200
+
+  - name: "兩倍字長度測試一個很長的名稱名稱名稱名稱名稱"
+    desc: 長字串邊界測試
+    expected_status: 200
+
+update_card_cases:
+  - new_name: 更新後名稱 A
+    new_desc: 更新後描述 A
+  - new_name: 更新後名稱 B
+    new_desc: 更新後描述 B

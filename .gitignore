@@ -1,0 +1,12 @@
+# 虛擬環境
+.venv/
+
+# API key、token 設定檔
+config/config.ini
+
+# Python 快取
+__pycache__/
+.pytest_cache/
+
+# 日誌
+Log/
