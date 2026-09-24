@@ -12,3 +12,9 @@ class TrelloListResponse(BaseModel):
     board_id:StrictStr = Field(...,alias='idBoard')
     closed:StrictBool = Field(False,alias='closed')
     # id、name、id_board、closed
+
+class TrelloListRequest(BaseModel):
+    list_id: StrictStr = Field(...,alias='id')
+    name: StrictStr = Field(...,alias='name')
+    board_id:StrictStr = Field(...,alias='idBoard')
+    closed:StrictBool = Field(False,alias='closed')

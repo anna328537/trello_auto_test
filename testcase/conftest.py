@@ -3,6 +3,7 @@ from utilities.config_reader import ConfigReader
 from core.rest_client import RestClient
 
 
+
 # 使用fixture
 @pytest.fixture(scope='session')
 def api_client():

@@ -8,3 +8,9 @@ class TrelloBoardResponse(BaseModel):
     closed: StrictBool = Field(False,alias='closed')
     url: StrictStr = Field(...,alias='url')
 
+
+class TrelloBoardRequest(BaseModel):
+    board_id: StrictStr = Field(...,alias='id')
+    name: StrictStr = Field(...,alias='name')
+    closed: StrictBool = Field(False,alias='closed')
+    url: StrictStr = Field(...,alias='url')

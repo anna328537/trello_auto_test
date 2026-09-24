@@ -1,6 +1,7 @@
 from api_object.api.api_trello import TrelloAPI
-from api_object.model.api_get_board import TrelloBoardResponse, TrelloCreateCardRequest
 from api_object.model.trello_card_respond import TrelloCardResponse
+from api_object.model.trello_card_respond import TrelloCardRequest
+
 
 class TrelloOperation(TrelloAPI):
 
@@ -24,8 +25,9 @@ class TrelloOperation(TrelloAPI):
     def create_card(self, list_id, card_name):
         headers = {"Content-Type": "application/json"}
         # json_body= {"idList": "6aa92904ccda231352ecc899", "name": card_name}
-        json_body = {"idList": list_id, "name": card_name}
-        res = self.post_create_card(headers=headers, json_body=json_body)
+        # json_body = {"idList": list_id, "name": card_name}
+        request_model = TrelloCardRequest(list_id=list_id, name=card_name)
+        res = self.post_create_card(headers=headers, json_body=request_model.model_dump(by_alias=True))
         return TrelloCardResponse.model_validate(res.json())
     #   Operation — 層是「怎麼組 payload、!!回什麼!!」
     #   所以!!!我在這裡把 respond 的 json 資料轉換成 trello_card_respond.py 檔案內用 pydantic 統一定義好的 資料模組(model)
