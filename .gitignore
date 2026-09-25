@@ -10,3 +10,5 @@ __pycache__/
 
 # 日誌
 Log/
+
+.idea/

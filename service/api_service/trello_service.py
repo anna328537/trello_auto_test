@@ -1,3 +1,5 @@
+from functools import wraps
+
 from api_object.operation.operation_trello import TrelloOperation
 from api_object.model.trello_card_respond import TrelloCardResponse
 
@@ -6,7 +8,6 @@ class TrelloService:
     def __init__(self, api_root_url, auth_params):
         # self.api_root_url = api_root_url
         self.operation = TrelloOperation(api_root_url, auth_params)
-
     # def get_board_and_verify(self, board_id):
     #     res = self.operation.get_board(board_id)
     #     assert res.status_code == 200

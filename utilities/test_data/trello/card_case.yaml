@@ -30,12 +30,13 @@ create_card_cases:
     list_id: "6aa92904ccda231352ecc899"
 
 update_card_cases:
-  - new_name: 更新後名稱 A
-    new_desc: 更新後描述 A
-  - new_name: 更新後名稱 B
-    new_desc: 更新後描述 B
-  - new_name: 更新後名稱 B
-    new_desc: 更新後描述 B
+  - origin_name: 原本的Case1
+    update_name: 更新Case1
+  - origin_name: 原本的Case2
+    update_name: 更新Case2
+#  - origin_name: 原本的Case3
+#    update_name: 更新Case3
+
 
 #crud_flow_cases:
 #  -

@@ -1,13 +1,11 @@
 from api_object.api.api_trello import TrelloAPI
-from api_object.model.trello_card_respond import TrelloCardResponse
-from api_object.model.trello_card_respond import TrelloCardRequest
+from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse
 
 
 class TrelloOperation(TrelloAPI):
 
     def __init__(self, api_root_url: str, auth_params):
         super().__init__(api_root_url, auth_params)
-
 
     def get_board(self, board_id):
         headers = {"Content-Type": "application/json"}
@@ -26,7 +24,8 @@ class TrelloOperation(TrelloAPI):
         headers = {"Content-Type": "application/json"}
         # json_body= {"idList": "6aa92904ccda231352ecc899", "name": card_name}
         # json_body = {"idList": list_id, "name": card_name}
-        request_model = TrelloCardRequest(list_id=list_id, name=card_name)
+        request_model = TrelloCardRequest(idList=list_id, name=card_name)
+
         res = self.post_create_card(headers=headers, json_body=request_model.model_dump(by_alias=True))
         return TrelloCardResponse.model_validate(res.json())
     #   Operation — 層是「怎麼組 payload、!!回什麼!!」
