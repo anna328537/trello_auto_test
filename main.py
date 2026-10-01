@@ -1,12 +1,15 @@
 import time
 from dataclasses import dataclass
 from playwright.sync_api import sync_playwright
+from unicodedata import name
 
 from core.core_element import CoreLocator
 from core.core_page import CorePage
 from page_object.playwright_driver import PlaywrightDriver
 from page_object.playwright_element import PlaywrightElement
 
+# Locator 層（例如 BoardLocator）：它的唯一職責是「宣告與存放元素在哪裡」（就像一張地圖，只標註地址，例如：「紅色的房子在 10 號」）。它只負責靜態的資料描述，裡面絕對不能包含任何「動作」（如點擊、輸入等）。
+# Operator / Page 層（例如 BoardOperator）：它的職責是「對網頁發動實際行為」（就像司機，負責開車、踩煞車、點擊按鈕）。所有動態的邏輯、流程、點擊動作，都應該寫在這裡。
 
 class LoginLocator:
     input_username = CoreLocator(name='username', xpath='//*[@id="username-_r0_"]')
@@ -14,6 +17,21 @@ class LoginLocator:
     input_password = CoreLocator(name='password', xpath='//*[@id="password"]')
     login_button = CoreLocator(name='login', xpath='//*[@id="login-submit"]/span')
 
+class BoardLocator:
+    create_board_button = CoreLocator(name='board',xpath='//*[@data-testid="create-board-tile"]')
+    create_board = CoreLocator(name='create_board',xpath="//*[@data-testid='create-board-button']")
+    input_board_name = CoreLocator(name='board_name',xpath='//*[@data-testid="create-board-title-input"]')
+    create_button = CoreLocator(name='creart_button',xpath='//*[@data-testid="create-board-submit-button"]')
+
+class ListLocator:
+    # create_new_list = CoreLocator(name='list',xpath='//*[@data-testid="list-composer-button"]')
+    input_list_name = CoreLocator(name='list_name',xpath='//*[@data-testid="list-name-textarea"]')
+    create_list = CoreLocator(name='create_list',xpath='//*[@data-testid="list-composer-add-list-button"]')
+
+class CardLocator:
+    add_new_card_button = CoreLocator(name='add_card', xpath='//*[@data-testid="list-card-composer-add-card-button"]')
+    add_new_card_button_title = CoreLocator(name='add_card_title', xpath='//*[@data-testid="list-add-card-button"]')
+    input_card_name = CoreLocator(name='card_name', xpath='//*[@data-testid="list-card-composer-textarea"]')
 
 class LoginOperator(CorePage[PlaywrightDriver]):
     def input_username(self, username):
@@ -28,16 +46,74 @@ class LoginOperator(CorePage[PlaywrightDriver]):
     def click_login_button(self):
         self._driver.find_element(LoginLocator.login_button).click()
 
+class BoardOperator(CorePage[PlaywrightDriver]):
+    def click_create_board_button(self):
+        self._driver.find_element(BoardLocator.create_board_button).click()
+    def click_create_board(self):
+        element = self._driver.find_element(BoardLocator.create_board)
+        element.click()
+    def input_boardname(self,boardname):
+        self._driver.find_element(BoardLocator.input_board_name).fill(boardname)
+    def click_create_button(self):
+        self._driver.find_element(BoardLocator.create_button).click()
+
+class ListOperator(CorePage[PlaywrightDriver]):
+
+    def input_list_name(self, list_name):
+        self._driver.find_element(ListLocator.input_list_name).hover()
+        self._driver.find_element(ListLocator.input_list_name).fill(list_name)
+    def click_create_new_list_button(self):
+        self._driver.find_element(ListLocator.create_list).click()
+
+class CardOperator(CorePage[PlaywrightDriver]):
+
+    def add_new_card(self):
+        self._driver.find_element(CardLocator.add_new_card_button).click()
+    def add_new_card_title(self):
+        self._driver.find_element(CardLocator.add_new_card_button_title).click()
+    def input_card_name(self, card_name):
+        self._driver.find_element(CardLocator.input_card_name).fill(card_name)
+
+
+
 
 class LoginService:
     def __init__(self, driver: PlaywrightDriver):
         self.operator = LoginOperator(driver)
 
     def login(self):
-        self.operator.input_username("")
+        self.operator.input_username("***REMOVED***")
         self.operator.click_continue()
-        self.operator.input_password("")
+        self.operator.input_password("***REMOVED***")
         self.operator.click_login_button()
+
+class BoardService:
+    def __init__(self, driver: PlaywrightDriver):
+        self.operator = BoardOperator(driver)
+
+    def create_board(self):
+        self.operator.click_create_board_button()
+        self.operator.click_create_board()
+        self.operator.input_boardname('anna_2026-10-01')
+        self.operator.click_create_button()
+
+class ListService:
+    def __init__(self, driver: PlaywrightDriver):
+        self.operator = ListOperator(driver)
+
+    def create_list(self):
+        self.operator.input_list_name("待辦事項")
+        self.operator.click_create_new_list_button()
+
+class CardService:
+    def __init__(self, driver: PlaywrightDriver):
+        self.operator = CardOperator(driver)
+
+    def create_card(self):
+        self.operator.add_new_card_title()
+        self.operator.input_card_name('課後作業')
+        self.operator.add_new_card()
+
 
 
 def main():
@@ -46,10 +122,28 @@ def main():
         driver = None
 
         try:
-            driver = PlaywrightDriver(browser,"https://id.atlassian.com/login")
+            driver = PlaywrightDriver(browser,"https://id.atlassian.com/login?application=trello--direct-signup&continue=https%3A%2F%2Ftrello.com%2Fauth%2Fatlassian%2Fcallback&anonId=49367dea-9ceb-4c31-b2cb-54e1d792c29d")
             service = LoginService(driver)
             service.login()
-            time.sleep(50)
+            driver.expect_url_in_page(r".*/boards.*")
+            driver.screenshot(path="screen_shot/login_success.png")
+
+            board_service = BoardService(driver)
+            # 下述代表我叫這個board_service執行board這個function
+            board_service.create_board()
+            driver.screenshot(path="screen_shot/board_created.png")
+
+            list_service = ListService(driver)
+            list_service.create_list()
+
+            card_service = CardService(driver)
+            card_service.create_card()
+
+
+
+
+
+            time.sleep(60)
 
         finally:
             browser.close()

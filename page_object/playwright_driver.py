@@ -3,7 +3,8 @@ from playwright.sync_api import Browser
 from core.core_driver import CoreDriver
 from core.core_element import CoreLocator
 from .playwright_element import PlaywrightElement
-
+from playwright.sync_api import expect
+import re
 
 class PlaywrightDriver(CoreDriver[Browser]):
     def __init__(self, browser: Browser, url='about:blank', *, storage_state=None, timeout=15000):
@@ -42,6 +43,19 @@ class PlaywrightDriver(CoreDriver[Browser]):
     def screenshot(self, path, full_page=False):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._page.screenshot(path=str(path), full_page=full_page)
+
+    def expect_url_in_page(self,url: str):
+        current_url = self._page.url
+        print(f"【等待前的網址是】: {current_url}")
+
+        # 1. wait_for_url 也改用正規表達式，確保能正確捕捉到 boards
+        self._page.wait_for_url(re.compile(url), timeout=30_000)
+
+        current_url = self._page.url
+        print(f"【等待後的網址是】: {current_url}")
+
+        # 2. 斷言也使用正規表達式
+        expect(self._page).to_have_url(re.compile(url), timeout=5_000)
 
     @property
     def page(self):

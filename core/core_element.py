@@ -100,9 +100,18 @@ class CoreElement(ABC, Generic[T]):
         raise NotImplementedError
 
     @abstractmethod
+    def press(self, key:str, timeout: int | None = None, retry: bool = True) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
     def hover(self, timeout: int | None = None, retry: bool = True) -> None:
         raise NotImplementedError
 
     @abstractmethod
     def get_attribute(self, attribute_name: str, timeout: int | None = None, retry: bool = True) -> str | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def focus(self, timeout: int | None = None, retry: bool = True) -> None:
+        """強制讓元素取得焦點"""
         raise NotImplementedError
