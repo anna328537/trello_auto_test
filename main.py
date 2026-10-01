@@ -29,7 +29,10 @@ class ListLocator:
     create_list = CoreLocator(name='create_list',xpath='//*[@data-testid="list-composer-add-list-button"]')
 
 class CardLocator:
+    # 這個對應裡面那層的"新增卡片"按鈕
     add_new_card_button = CoreLocator(name='add_card', xpath='//*[@data-testid="list-card-composer-add-card-button"]')
+
+    # 這個對應外面那層的"新增卡片"按鈕
     add_new_card_button_title = CoreLocator(name='add_card_title', xpath='//*[@data-testid="list-add-card-button"]')
     input_card_name = CoreLocator(name='card_name', xpath='//*[@data-testid="list-card-composer-textarea"]')
 
@@ -66,9 +69,11 @@ class ListOperator(CorePage[PlaywrightDriver]):
         self._driver.find_element(ListLocator.create_list).click()
 
 class CardOperator(CorePage[PlaywrightDriver]):
-
+    # 這個對應裡面那層的"新增卡片"按鈕
     def add_new_card(self):
         self._driver.find_element(CardLocator.add_new_card_button).click()
+
+    # 這個對應外面那層的"新增卡片"按鈕
     def add_new_card_title(self):
         self._driver.find_element(CardLocator.add_new_card_button_title).click()
     def input_card_name(self, card_name):
@@ -110,8 +115,11 @@ class CardService:
         self.operator = CardOperator(driver)
 
     def create_card(self):
+        # 這個對應外面那層的"新增卡片"按鈕
         self.operator.add_new_card_title()
         self.operator.input_card_name('課後作業')
+
+        # 這個對應裡面那層的"新增卡片"按鈕
         self.operator.add_new_card()
 
 
