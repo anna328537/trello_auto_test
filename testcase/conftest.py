@@ -1,26 +1,20 @@
 import pytest
-from utilities.config_reader import ConfigReader
 from core.rest_client import RestClient
 
-
-
-# 使用fixture
+# 使用fixture，用config
 @pytest.fixture(scope='session')
-def api_client():
-    config = ConfigReader('config/config.ini')
-    return RestClient(config.get('trello', 'base_url'))
+def api_client(get_config):
+    return RestClient(get_config.get('trello', 'base_url'))
 
 @pytest.fixture(scope='session')
-def auth_params():
-    config = ConfigReader('config/config.ini')
+def auth_params(get_config):
     return {
-        'key': config.get('trello', 'api_key'),
-        'token': config.get('trello', 'token'),
+        'key': get_config.get('trello', 'api_key'),
+        'token': get_config.get('trello', 'token'),
     }
 
 @pytest.fixture(scope='session')
-def get_base_url():
-    config = ConfigReader('config/config.ini')
-    return config.get('trello', 'base_url')
+def get_base_url(get_config):
+    return get_config.get('trello', 'base_url')
 
 

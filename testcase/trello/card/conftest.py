@@ -1,8 +1,11 @@
 import pytest
 
-from utilities.config_reader import ConfigReader
 
-@pytest.fixture
-def get_list_id():
-    config = ConfigReader('config/config.ini')
-    return config.get('trello', 'list_id')
+@pytest.fixture(scope='session')
+def get_list_id(get_config):
+    return get_config.get('trello', 'list_id')
+
+
+@pytest.fixture(scope='session')
+def get_board_id(get_config):
+    return get_config.get('trello','board_id')
