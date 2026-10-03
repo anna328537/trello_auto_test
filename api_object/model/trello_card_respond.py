@@ -15,14 +15,15 @@ from typing import Optional
 
 class TrelloCardResponse(BaseModel):
     # (BaseModel):我繼承我爸的這個(BaseModel)，表示我可以使用所有的變數跟function
-    card_id: StrictStr = Field(...,alias='id')
+    card_id: StrictStr = Field("",alias='id')
     closed: StrictBool = Field(False,alias='closed')
-    date_Last_Activity: StrictStr = Field(...,alias='dateLastActivity')
-    desc: StrictStr = Field('',alias='desc')
-    board_id: StrictStr = Field(...,alias='idBoard')
-    list_id: StrictStr = Field(...,alias='idList')
-    name: StrictStr = Field(...,alias='name')
-    url: StrictStr = Field(...,alias='url')
+    date_Last_Activity: StrictStr = Field("",alias='dateLastActivity')
+    desc: StrictStr = Field("",alias='desc')
+    board_id: StrictStr = Field("",alias='idBoard')
+    list_id: StrictStr = Field("",alias='idList')
+    name: StrictStr = Field("",alias='name')
+    url: StrictStr = Field("",alias='url')
+
 
 class TrelloCardRequest(BaseModel):
     # (BaseModel):我繼承我爸的這個(BaseModel)，表示我可以使用所有的變數跟function

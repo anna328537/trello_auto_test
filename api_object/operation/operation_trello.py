@@ -1,3 +1,5 @@
+from pydantic import TypeAdapter
+
 from api_object.api.api_trello import TrelloAPI
 from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse
 
@@ -43,3 +45,12 @@ class TrelloOperation(TrelloAPI):
     def delete_card(self, card_id):
         headers = {"Content-Type": "application/json"}
         return self.del_delete_card(headers=headers, card_id= card_id)
+
+    def get_card_on_a_list(self,list_id):
+        headers = {"Content-Type": "application/json"}
+        # 建立該型別的 Adapter
+        adapter = TypeAdapter(list[TrelloCardResponse])
+        respond =  self.get_read_card_in_a_list(header=headers, list_id=list_id)
+        # 直接把整包 JSON 陣列轉成 model 陣列
+        cards = adapter.validate_python(respond.json())
+        return cards

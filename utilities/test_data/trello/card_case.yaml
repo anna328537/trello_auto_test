@@ -38,13 +38,13 @@ update_card_cases:
     update_name: 更新Case3
 
 crud_flow_cases:
-  - create_name: "初始測試卡片 1"
-    update_name: "修改後的卡片名稱 1"
-    desc: "完整生命週期測試案例 1"
+  - create_name: "test_初始測試卡片 1"
+    update_name: "test_修改後的卡片名稱 1"
+    desc: "test_完整生命週期測試案例 1"
 
-  - create_name: "初始測試卡片 2"
-    update_name: "修改後的卡片名稱 2"
-    desc: "完整生命週期測試案例 2"
+  - create_name: "test_初始測試卡片 2"
+    update_name: "test_修改後的卡片名稱 2"
+    desc: "test_完整生命週期測試案例 2"
 
 
 

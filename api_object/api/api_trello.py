@@ -33,6 +33,10 @@ class TrelloAPI(RestClient):
     def del_delete_card(self, headers, card_id):
         return self.delete(url=f'/1/cards/{card_id}', headers = headers, params = self.auth_params)
 
+
+    def get_read_card_in_a_list(self, header, list_id):
+        return self.get(url=f'/1/lists/{list_id}/cards',headers=header, params=self.auth_params)
+
 # https://api.trello.com/1/cards/6aae212ee1b583bfb9e54ea9?key=***REMOVED***&token=***REMOVED***
 # auth_params ={
 #     "key":"<KEY>",

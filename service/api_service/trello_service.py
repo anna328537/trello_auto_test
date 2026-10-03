@@ -54,7 +54,16 @@ class TrelloService:
         list_id = res.json()['id']
         assert res.status_code == 200
         assert self.operation.create_card(list_id, card_name).status_code == 200
-
 #
+
+    def cleanup_all_test_cards(self, list_id):
+        all_card = self.operation.get_card_on_a_list(list_id = list_id)
+        delete_card_ids = []
+        for b in all_card:
+            if b.name and b.name.startswith('test_'):
+                delete_card_ids.append(b.card_id)
+
+        for c in delete_card_ids:
+            self.delete_card_and_verify(card_id=c)
 
 
