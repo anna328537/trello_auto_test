@@ -2,11 +2,11 @@ import pytest
 from testcase.api_test.trello.conftest import trello_service
 from utilities.yaml_reader import YamlReader
 
-yaml_data = YamlReader('utilities/test_data/trello/card_case.yaml')
+api_yaml_data = YamlReader('utilities/test_data/trello/card_case.yaml')
 # 測 更新
 # update_case = yaml_data.get('update_card_cases')
 # 測試完整crud
-crud_case = yaml_data.get('crud_flow_cases')
+crud_case = api_yaml_data.get('crud_flow_cases')
 
 # 測 更新
 # def build_update_params():
@@ -50,17 +50,17 @@ def build_crud_params():
 
 
 # 測試完整crud
-# @pytest.mark.parametrize("create_name, update_name", build_crud_params())
-# def test_card_full_lifecycle(trello_service, get_list_id, create_name, update_name, clear_up):
-#     # 1. Create
-#     card_id = trello_service.create_card_and_verify(get_list_id, create_name)
-#     # 2. Read
-#     trello_service.get_card_and_verify(card_id)
+@pytest.mark.parametrize("create_name, update_name", build_crud_params())
+def test_card_full_lifecycle(trello_service, get_list_id, create_name, update_name, clear_up):
+    # 1. Create
+    card_id = trello_service.create_card_and_verify(get_list_id, create_name)
+    # 2. Read
+    trello_service.get_card_and_verify(card_id)
+
+    # 3. Update
+    trello_service.update_card_and_verify(update_name, card_id)
 #
-#     # 3. Update
-#     trello_service.update_card_and_verify(update_name, card_id)
-# #
-#     # 4. Delete
-#     trello_service.delete_card_and_verify(card_id)
+    # 4. Delete
+    trello_service.delete_card_and_verify(card_id)
 
 

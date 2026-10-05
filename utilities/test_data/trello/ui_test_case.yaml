@@ -1,0 +1,5 @@
+create_card_cases:
+  - name: 課後作業 國語
+    desc: 這是 國語 課後作業進行
+#  - name: 課後作業 數學
+#    desc: 這是 數學 課後作業進行

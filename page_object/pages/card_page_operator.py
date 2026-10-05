@@ -18,6 +18,8 @@ class CardLocator:
 
     input_description = CoreLocator(name='description', xpath='//*[@id="ak-editor-textarea"]/p')
     save_button = CoreLocator(name='save',xpath='//*[@data-testid="description-save-button"]')
+    close_card_btn = CoreLocator(name='close', xpath='//*//*[@id="overlay-contents"]/div[2]/div/div[1]/div/div/header/div[1]/ul/li[3]/div/button/span')
+
 
 class CardOperator(CorePage[PlaywrightDriver]):
     # 這個對應裡面那層的"新增卡片"按鈕
@@ -40,13 +42,14 @@ class CardOperator(CorePage[PlaywrightDriver]):
         self._driver.find_element(CardLocator.input_description).fill(description)
     def save_button(self):
         self._driver.find_element(CardLocator.save_button).click()
+    def close_card_btn(self):
+        self._driver.find_element(CardLocator.close_card_btn).click()
 
 class CardService:
     def __init__(self, driver: PlaywrightDriver):
         self.operator = CardOperator(driver)
 
-    def create_card(self):
-        card_name = '課後作業'
+    def create_card(self, card_name, card_desc):
         # 這個對應外面那層的"新增卡片"按鈕
         self.operator.add_new_card_title()
 
@@ -57,5 +60,7 @@ class CardService:
         self.operator.add_new_card()
         self.operator.click_card(card_name=card_name)
         self.operator.click_description()
-        self.operator.input_description("這是課後作業進行")
+        self.operator.input_description(card_desc)
         self.operator.save_button()
+        self.operator.close_card_btn()
+
