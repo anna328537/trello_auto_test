@@ -19,8 +19,8 @@ def get_driver(get_browser):
     return PlaywrightDriver(get_browser,"https://id.atlassian.com/login?application=trello--direct-signup&continue=https%3A%2F%2Ftrello.com%2Fauth%2Fatlassian%2Fcallback&anonId=49367dea-9ceb-4c31-b2cb-54e1d792c29d")
 
 @pytest.fixture
-def login_service(get_driver):
-    return LoginService(get_driver)
+def login_service(get_driver, get_config):
+    return LoginService(get_driver, username=get_config.get('trello_ui', 'username'),password=get_config.get('trello_ui', 'password'))
 
 @pytest.fixture
 def get_board_service(get_driver):

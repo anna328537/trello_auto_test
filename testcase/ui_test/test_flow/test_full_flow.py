@@ -23,3 +23,7 @@ def test_trello_full_flow(get_driver, login_service, get_board_service,get_list_
 
     time.sleep(30)
 
+# 拆分檔案
+# 資料用fixture
+# 用yaml去產資料
+# 用UI去新增卡片

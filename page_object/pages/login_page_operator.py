@@ -26,11 +26,12 @@ class LoginOperator(CorePage[PlaywrightDriver]):
 
 
 class LoginService:
-    def __init__(self, driver: PlaywrightDriver):
+    def __init__(self, driver: PlaywrightDriver,username ,password):
         self.operator = LoginOperator(driver)
-
+        self.username = username
+        self.password = password
     def login(self):
-        self.operator.input_username("***REMOVED***")
+        self.operator.input_username(self.username)
         self.operator.click_continue()
-        self.operator.input_password("***REMOVED***")
+        self.operator.input_password(self.password)
         self.operator.click_login_button()
