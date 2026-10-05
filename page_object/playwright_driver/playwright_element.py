@@ -1,5 +1,5 @@
 from playwright.sync_api import Locator, TimeoutError as PlaywrightTimeoutError, expect
-from core.core_element import CoreElement, element_method_decorator
+from page_object.core_page.core_element import CoreElement, element_method_decorator
 
 
 class PlaywrightElement(CoreElement[Locator]):

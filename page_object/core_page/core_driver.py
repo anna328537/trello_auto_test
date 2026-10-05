@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from typing import Callable, Generic, List, TypeVar
-from core.core_element import CoreLocator, CoreElement
+from page_object.core_page.core_element import CoreLocator, CoreElement
 
 T = TypeVar('T')
 

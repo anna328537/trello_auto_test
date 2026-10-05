@@ -1,5 +1,5 @@
 from core.rest_client import RestClient
-from testcase.conftest import auth_params
+from testcase.api_test.conftest import auth_params
 
 
 class TrelloAPI(RestClient):

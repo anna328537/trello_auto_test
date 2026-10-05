@@ -1,8 +1,8 @@
 from pathlib import Path
 from playwright.sync_api import Browser
-from core.core_driver import CoreDriver
-from core.core_element import CoreLocator
-from .playwright_element import PlaywrightElement
+from page_object.core_page.core_driver import CoreDriver
+from page_object.core_page.core_element import CoreLocator
+from page_object.playwright_driver.playwright_element import PlaywrightElement
 from playwright.sync_api import expect
 import re
 
