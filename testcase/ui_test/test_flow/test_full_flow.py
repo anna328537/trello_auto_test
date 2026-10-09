@@ -20,8 +20,8 @@ def create_ui_params():
     print(param_list)
     return  param_list
 
-@pytest.mark.parametrize('name, desc', create_ui_params())
-def test_trello_full_flow(get_driver, login_service, get_board_service,get_list_service,get_card_service, name, desc):
+
+def test_login_to_create_list(login_service, get_driver, get_board_service, get_list_service):
 
     login_service.login()
     get_driver.expect_url_in_page(r".*/boards.*")
@@ -34,10 +34,14 @@ def test_trello_full_flow(get_driver, login_service, get_board_service,get_list_
     # ad_service.clear_ad()
 
     get_list_service.create_list()
+
+@pytest.mark.parametrize('name, desc', create_ui_params())
+def test_trello_full_flow(get_driver, get_card_service, name, desc):
+
     get_card_service.create_card(card_name=name, card_desc=desc)
     get_driver.screenshot(path="screen_shot/card_created.png")
 
-    time.sleep(30)
+    time.sleep(10)
 
 # 拆分檔案
 # 資料用fixture
