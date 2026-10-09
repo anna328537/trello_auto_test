@@ -21,8 +21,8 @@ def create_card_id(trello_service, get_list_id, create_name):
     trello_service.delete_card_and_verify(card_id=card_id)
 
 #問一下clear_up這邊用function跟session差別在哪邊, 這邊沒有RETURN 東西, 用哪一個有甚麼差
-@pytest.fixture(scope='function')
+@pytest.fixture(scope='session')
 def clear_up(get_list_id,trello_service):
-    yield
+
     trello_service.cleanup_all_test_cards(list_id=get_list_id)
 
