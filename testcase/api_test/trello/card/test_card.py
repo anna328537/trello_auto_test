@@ -51,16 +51,14 @@ def build_crud_params():
 
 # 測試完整crud
 @pytest.mark.parametrize("create_name, update_name", build_crud_params())
-def test_card_full_lifecycle(trello_service, get_list_id, create_name, update_name, clear_up):
-    # 1. Create
-    card_id = trello_service.create_card_and_verify(get_list_id, create_name)
+def test_card_full_lifecycle(trello_service, get_list_id, create_name, update_name, create_card_id):
+    # 1. Create & 4. Delete
+    card_id = create_card_id
     # 2. Read
     trello_service.get_card_and_verify(card_id)
 
     # 3. Update
     trello_service.update_card_and_verify(update_name, card_id)
-#
-    # 4. Delete
-    trello_service.delete_card_and_verify(card_id)
+
 
 
