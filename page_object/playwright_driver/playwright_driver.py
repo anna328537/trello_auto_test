@@ -14,13 +14,13 @@ class PlaywrightDriver(CoreDriver[Browser]):
         try:
             self._page = self._context.new_page()
             self._page.set_default_timeout(timeout)
-            # # ===== 這是我們新加的 Jira 廣告彈窗自動攔截器 =====
-            # jira_popup_close_btn = self._page.locator("//*[@id='layer-manager-discovery-ad']//button[@title='最小化']")
-            # self._page.add_locator_handler(
-            #     jira_popup_close_btn,
-            #     lambda: jira_popup_close_btn.click()
-            # )
-            # # ===============================================
+            # ===== 這是我們新加的 Jira 廣告彈窗自動攔截器 =====
+            jira_popup_close_btn = self._page.locator("//*[@id='layer-manager-discovery-ad']//button[@title='最小化']")
+            self._page.add_locator_handler(
+                jira_popup_close_btn,
+                lambda: jira_popup_close_btn.click()
+            )
+            # ===============================================
             self._page.goto(url, wait_until='domcontentloaded')
         except Exception:
             self._context.close()
