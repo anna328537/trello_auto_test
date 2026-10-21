@@ -52,12 +52,10 @@ class CardService:
     def create_card(self, card_name, card_desc):
         # 這個對應外面那層的"新增卡片"按鈕
         self.operator.add_new_card_title()
-
         self.operator.input_card_name(card_name)
-        self.operator.add_new_card_title()
-
-        # # 這個對應裡面那層的"新增卡片"按鈕
+        # 這個對應裡面那層的"新增卡片"按鈕
         self.operator.add_new_card()
+
         self.operator.click_card(card_name=card_name)
         self.operator.click_description()
         self.operator.input_description(card_desc)
