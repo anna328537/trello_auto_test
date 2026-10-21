@@ -13,13 +13,14 @@ class CardLocator:
 
     @staticmethod
     def card(card_name: str) -> CoreLocator:
-        return  CoreLocator(name=card_name, xpath=f'//*[@data-testid="card-name" and contains(., "{card_name}")]')
-
+        return  CoreLocator(name=card_name, xpath=f'//*[@data-testid="card-name" and contains(text(), "{card_name}")]')
     add_description_button = CoreLocator(name='description', xpath='//*[@data-testid="description-button"]')
-
     input_description = CoreLocator(name='description', xpath='//*[@id="ak-editor-textarea"]/p')
     save_button = CoreLocator(name='save',xpath='//*[@data-testid="description-save-button"]')
-    close_card_btn = CoreLocator(name='close', xpath='//*//*[@id="overlay-contents"]/div[2]/div/div[1]/div/div/header/div[1]/ul/li[3]/div/button/span')
+    # 這裡待詢問，用aria-label會有多國語問題，有沒有更好找到關閉按鈕的方式?是用第一堂第五章的5.6嗎
+    # label會有多國語問題，那我要怎麼讓我的程式也支援多國語；如果我的程式支援多國語了，那要怎麼知道現在要測的網頁是什麼語言
+
+    close_card_btn = CoreLocator(name='close', xpath='//*[@id="overlay-contents"]//button[@aria-label="关闭对话框"]')
 
 
 class CardOperator(CorePage[PlaywrightDriver]):
@@ -48,17 +49,21 @@ class CardService:
         self.operator = CardOperator(driver)
 
     def create_card(self, card_name, card_desc):
+        # (這裡待詢問，如果我不讓他睡4秒那麼我後面就會卡住，那實務上應該怎麼解)
         time.sleep(4)
         # 這個對應外面那層的"新增卡片"按鈕
         self.operator.add_new_card_title()
         self.operator.input_card_name(card_name)
         # 這個對應裡面那層的"新增卡片"按鈕
         self.operator.add_new_card()
-
-        self.operator.click_card(card_name=card_name)
         time.sleep(2)
+        self.operator.click_card(card_name=card_name)
         self.operator.click_description()
         self.operator.input_description(card_desc)
         self.operator.save_button()
+        time.sleep(2)
         self.operator.close_card_btn()
+
+
+
 

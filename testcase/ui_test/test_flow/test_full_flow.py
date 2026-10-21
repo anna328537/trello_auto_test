@@ -41,7 +41,7 @@ def test_trello_full_flow(get_driver, get_card_service, name, desc):
     get_card_service.create_card(card_name=name, card_desc=desc)
     get_driver.screenshot(path="screen_shot/card_created.png")
 
-    time.sleep(10)
+    time.sleep(3)
 
 # 拆分檔案
 # 資料用fixture
