@@ -23,7 +23,7 @@ class BoardOperator(CorePage[PlaywrightDriver]):
 
 class BoardService:
     def __init__(self, driver: PlaywrightDriver):
-        self.operator = BoardOperator(driver)
+        self.operator = BoardOperator(driver=driver)
 
     def create_board(self):
         self.operator.click_create_board_button()

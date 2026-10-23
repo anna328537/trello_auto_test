@@ -30,7 +30,7 @@ class PlaywrightDriver(CoreDriver[Browser]):
         raw = self._page.locator(f'{locator.handler_by}={locator.get_locator()}')
         if wait_until_element:
             raw.wait_for(state='visible', timeout=timeout)
-        element = PlaywrightElement(raw, locator)
+        element = PlaywrightElement(element= raw, core_locator= locator)
         element.add_retry_handler(self.get_driver_refind_element_handlers())
         return element
 

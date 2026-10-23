@@ -1,3 +1,12 @@
+#create_board_cases:
+#  - name: anna_2026-10-01
+#
+#create_list_cases:
+#  - name: list_name1
+#  - name: list_name2
+#如果一個看板有兩個列表，這兩個列表一個有三個卡片一個有兩個卡片，是這樣設計嗎?
+#那 test_full_flow 的 for迴圈要怎麼寫的
+
 create_card_cases:
   - name: 課後作業 國語
     desc: 這是 國語 課後作業進行

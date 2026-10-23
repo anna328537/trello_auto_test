@@ -57,9 +57,9 @@ def element_method_decorator(function):
 
 class CoreElement(ABC, Generic[T]):
     retryable_errors = (TimeoutError,)
-    def __init__(self, element: T, locator: CoreLocator):
+    def __init__(self, element: T, core_locator: CoreLocator):
         self._ori_element = element
-        self.locator = locator
+        self.locator = core_locator
         self._retry_handlers = []
 
     def add_retry_handler(self, handler_list):
