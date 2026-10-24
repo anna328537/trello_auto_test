@@ -16,8 +16,8 @@ class BoardOperator(CorePage[PlaywrightDriver]):
     def click_create_board(self):
         element = self._driver.find_element(BoardLocator.create_board)
         element.click()
-    def input_boardname(self,boardname):
-        self._driver.find_element(BoardLocator.input_board_name).fill(boardname)
+    def input_board_name(self,board_name):
+        self._driver.find_element(BoardLocator.input_board_name).fill(board_name)
     def click_create_button(self):
         self._driver.find_element(BoardLocator.create_button).click()
 
@@ -28,5 +28,5 @@ class BoardService:
     def create_board(self):
         self.operator.click_create_board_button()
         self.operator.click_create_board()
-        self.operator.input_boardname('anna_2026-10-01')
+        self.operator.input_board_name('anna_2026-10-01')
         self.operator.click_create_button()

@@ -10,5 +10,47 @@
 create_card_cases:
   - name: 課後作業 國語
     desc: 這是 國語 課後作業進行
-  - name: 課後作業 數學
-    desc: 這是 數學 課後作業進行
+#  - name: 課後作業 數學
+#    desc: 這是 數學 課後作業進行
+
+#create_card_cases1:
+#  - board_name:
+#    list_1: 這是 國語 課後作業進行
+#    list_2: 這是 國語 課後作業進行
+#    list_1_card_1: 這是 國語 課後作業進行
+#    list_1_card_2: 這是 國語 課後作業進行
+#    list_2_card_1: 這是 國語 課後作業進行
+#    list_2_card_2: 這是 國語 課後作業進行
+#    list_2_card_3: 這是 國語 課後作業進行
+#  - name: 課後作業 數學
+#    desc: 這是 數學 課後作業進行
+
+#（起床V 刷牙V 穿衣服V 拿搖使出門V 洗頭？ 吃早餐？ 喝咖啡？ 梳頭） ＝ 早上起床 Ｘ 定義框架
+#Core = find_element V closeV refresh?
+#
+#Playwright driver(Core) 怎麼做
+#09:00起床A-B 刷牙黑人牙膏 穿衣服V 拿搖使出門V 梳頭拿梳子在鏡子前梳頭
+#
+#locator(Playwright driver)
+#床是席夢思 A
+#我家木地板 B
+#
+#起床09:00
+#我從我的席夢思床起床後下到我家的木地板
+#
+#執行緒 資料怎麼跑
+#
+#scope＝執行緒
+#
+#funcation
+#print funcation
+#
+#class
+#print calss
+#
+#
+#class
+#funcation
+#funcation
+#funcation
+#class
