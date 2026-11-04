@@ -19,8 +19,12 @@ class PlaywrightDriver(CoreDriver[Browser]):
             self._context.close()
             raise
 
+    def _raw_locator(self, locator: CoreLocator):
+        # CoreLocator → Playwright 原生 Locator（例如 "xpath=//..."），統一在這裡組
+        return self._page.locator(f'{locator.handler_by}={locator.get_locator()}')
+
     def find_element(self, locator: CoreLocator, wait_until_element=True, timeout=None):
-        raw = self._page.locator(f'{locator.handler_by}={locator.get_locator()}')
+        raw = self._raw_locator(locator)
         if wait_until_element:
             raw.wait_for(state='visible', timeout=timeout)
         element = PlaywrightElement(element= raw, core_locator= locator)
@@ -56,6 +60,14 @@ class PlaywrightDriver(CoreDriver[Browser]):
 
         # 2. 斷言也使用正規表達式
         expect(self._page).to_have_url(re.compile(url), timeout=5_000)
+
+    def press_key(self, key: str):
+        self._page.keyboard.press(key)
+
+    def add_popup_handler(self, locator: CoreLocator, handler):
+        # 包裝 Playwright 的 add_locator_handler：
+        # 之後每次操作前，只要 locator 指的元素出現在畫面上，就先執行 handler（例如關掉彈窗）
+        self._page.add_locator_handler(self._raw_locator(locator), handler)
 
     @property
     def page(self):

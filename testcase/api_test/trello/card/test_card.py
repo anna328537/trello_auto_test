@@ -1,5 +1,5 @@
 import pytest
-from testcase.api_test.trello.conftest import trello_service
+# fixture 不需要 import，pytest 會自動從 conftest.py 注入
 from utilities.yaml_reader import YamlReader
 
 api_yaml_data = YamlReader('utilities/test_data/trello/card_case.yaml')

@@ -1,6 +1,7 @@
 from pydantic import TypeAdapter
 
 from api_object.api.api_trello import TrelloAPI
+from api_object.model.trello_board_respond import TrelloBoardRequest, TrelloBoardResponse
 from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse
 
 
@@ -12,6 +13,17 @@ class TrelloOperation(TrelloAPI):
     def get_board(self, board_id):
         headers = {"Content-Type": "application/json"}
         return self.get_read_board(headers=headers, board_id=board_id)
+
+    def create_board(self, board_name, default_lists=True):
+        headers = {"Content-Type": "application/json"}
+        request_model = TrelloBoardRequest(name=board_name, defaultLists=default_lists)
+        res = self.post_create_board(headers=headers, json_body=request_model.model_dump(by_alias=True))
+        # 跟 create_card 一樣：Operation 層負責把 respond 的 json 轉成 model 再回傳
+        return TrelloBoardResponse.model_validate(res.json())
+
+    def delete_board(self, board_id):
+        headers = {"Content-Type": "application/json"}
+        return self.del_delete_board(headers=headers, board_id=board_id)
 
     def get_lists_on_a_board(self, board_id):
         headers = {"Content-Type": "application/json"}

@@ -1,5 +1,4 @@
 from core.rest_client import RestClient
-from testcase.api_test.conftest import auth_params
 
 
 class TrelloAPI(RestClient):
@@ -9,6 +8,12 @@ class TrelloAPI(RestClient):
 
     def get_read_board(self, headers, board_id):
         return self.get(url=f'/1/boards/{board_id}', headers=headers, params=self.auth_params)
+
+    def post_create_board(self, headers, json_body):
+        return self.post(url='/1/boards', headers=headers, json=json_body, params=self.auth_params)
+
+    def del_delete_board(self, headers, board_id):
+        return self.delete(url=f'/1/boards/{board_id}', headers=headers, params=self.auth_params)
 
     def get_read_lists_on_a_board(self, headers, board_id):
         return self.get(url=f'/1/boards/{board_id}/lists', headers=headers, params=self.auth_params)
@@ -28,7 +33,7 @@ class TrelloAPI(RestClient):
         return self.put(url=f"/1/cards/{card_id}", headers=headers, json=json_body, params=self.auth_params)
 
     def get_read_card(self, headers, card_id):
-        return self.get(url=f'/cards/{card_id}',headers=headers, params=self.auth_params)
+        return self.get(url=f'/1/cards/{card_id}',headers=headers, params=self.auth_params)
 
     def del_delete_card(self, headers, card_id):
         return self.delete(url=f'/1/cards/{card_id}', headers = headers, params = self.auth_params)

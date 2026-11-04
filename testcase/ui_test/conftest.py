@@ -1,7 +1,7 @@
+import time
+
 import pytest
 from playwright.sync_api import sync_playwright
-
-from page_object.pages.board_page_operator import BoardService
 from service.ui_service.compoents_service import ComponentsService
 from service.ui_service.board_operator_service import BoardOperatorService
 from page_object.pages.login_page_operator import LoginService
@@ -23,9 +23,15 @@ def get_driver(get_browser):
     finally:
         driver.close()
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def login_service(get_driver, get_config):
-    return LoginService(get_driver, username=get_config.get('trello_ui', 'username'),password=get_config.get('trello_ui', 'password'))
+    # get_driver 是 session 共用同一個瀏覽器，登入一次後就一直是登入狀態
+    # 所以登入也只做一次（scope="session"），測試裡不用再呼叫 login_service.login()
+    # 否則 parametrize 的第 2 筆以後會去找已經不存在的登入頁帳號輸入框而失敗
+    service = LoginService(get_driver, username=get_config.get('trello_ui', 'username'),password=get_config.get('trello_ui', 'password'))
+    service.login()
+    get_driver.expect_url_in_page(r".*/boards.*")
+    return service
 
 @pytest.fixture
 def get_board_service(get_driver):
@@ -42,3 +48,12 @@ def get_list_service(get_board_operator_service):
 @pytest.fixture
 def get_card_service(get_board_operator_service):
     return get_board_operator_service
+
+@pytest.fixture
+def create_board(trello_service):
+    # ===== setup =====：用 API 建立看板，把整個 model 交給測試（需要 url、board_id）
+    board_name = f"test_board_{time.strftime('%Y%m%d%H%M%S')}"
+    board = trello_service.create_board_and_verify(board_name=board_name)
+    yield board
+    # ===== teardown =====：不論測試成功或失敗，都用 API 刪除看板，避免工作區看板數量爆滿
+    trello_service.delete_board_and_verify(board_id=board.board_id)

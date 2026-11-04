@@ -1,56 +1,34 @@
-#create_board_cases:
-#  - name: anna_2026-10-01
-#
-#create_list_cases:
-#  - name: list_name1
-#  - name: list_name2
-#如果一個看板有兩個列表，這兩個列表一個有三個卡片一個有兩個卡片，是這樣設計嗎?
-#那 test_full_flow 的 for迴圈要怎麼寫的
 
-create_card_cases:
-  - name: 課後作業 國語
-    desc: 這是 國語 課後作業進行
-#  - name: 課後作業 數學
-#    desc: 這是 數學 課後作業進行
+# test_full_flow_new.py 用：一筆 = 一次完整流程（新增列表 → 新增卡片 → 新增描述）
+ui_full_flow_cases:
+  - list_name: test_UI新增列表
+    card_name: test_UI新增卡片
+    card_desc: 這是 UI 新增的卡片描述
 
-#create_card_cases1:
-#  - board_name:
-#    list_1: 這是 國語 課後作業進行
-#    list_2: 這是 國語 課後作業進行
-#    list_1_card_1: 這是 國語 課後作業進行
-#    list_1_card_2: 這是 國語 課後作業進行
-#    list_2_card_1: 這是 國語 課後作業進行
-#    list_2_card_2: 這是 國語 課後作業進行
-#    list_2_card_3: 這是 國語 課後作業進行
-#  - name: 課後作業 數學
-#    desc: 這是 數學 課後作業進行
+# ===== case2：同一個列表新增 10 張卡片 =====
+# test_create_multiple_cards 用：一筆 = 一個列表 + 一串卡片（for 迴圈逐張建立）
+ui_multiple_cards_cases:
+  - list_name: 大量卡片測試
+    card_names:
+      - 卡片1
+      - 卡片2
+      - 卡片3
+      - 卡片4
+      - 卡片5
+      - 卡片6
+      - 卡片7
 
-#（起床V 刷牙V 穿衣服V 拿搖使出門V 洗頭？ 吃早餐？ 喝咖啡？ 梳頭） ＝ 早上起床 Ｘ 定義框架
-#Core = find_element V closeV refresh?
-#
-#Playwright driver(Core) 怎麼做
-#09:00起床A-B 刷牙黑人牙膏 穿衣服V 拿搖使出門V 梳頭拿梳子在鏡子前梳頭
-#
-#locator(Playwright driver)
-#床是席夢思 A
-#我家木地板 B
-#
-#起床09:00
-#我從我的席夢思床起床後下到我家的木地板
-#
-#執行緒 資料怎麼跑
-#
-#scope＝執行緒
-#
-#funcation
-#print funcation
-#
-#class
-#print calss
-#
-#
-#class
-#funcation
-#funcation
-#funcation
-#class
+# ===== case4：一個看板有兩個列表，一個列表 3 張卡片、另一個列表 2 張卡片 =====
+# test_create_lists_with_cards 用：一筆 = 一個看板；lists 裡每個列表各自帶自己的卡片
+# 外層 for 跑列表、內層 for 跑該列表的卡片
+ui_lists_with_cards_cases:
+  - lists:
+      - list_name: 國語作業
+        card_names:
+          - 國語第一課
+          - 國語第二課
+          - 國語第三課
+      - list_name: 數學作業
+        card_names:
+          - 數學第一章
+          - 數學第二章

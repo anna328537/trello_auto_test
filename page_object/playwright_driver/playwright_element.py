@@ -60,12 +60,6 @@ class PlaywrightElement(CoreElement[Locator]):
         # 呼叫 Playwright 原生元素的 focus 方法
         self._ori_element.focus(timeout=timeout)
 
-    @element_method_decorator
-    def press(self, key:str, timeout: int | None = None, retry: bool = True) -> None:
-        # 呼叫 Playwright 原生元素的 press 方法
-        self._ori_element.press(key=key)
-
-
     def wait_visible(self, timeout=None):
         self._ori_element.wait_for(state='visible', timeout=timeout)
 
