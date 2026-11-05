@@ -2,7 +2,7 @@ import time
 
 import pytest
 from playwright.sync_api import sync_playwright
-from service.ui_service.compoents_service import ComponentsService
+from service.ui_service.components_service import ComponentsService
 from service.ui_service.board_operator_service import BoardOperatorService
 from page_object.pages.login_page_operator import LoginService
 from page_object.playwright_driver.playwright_driver import PlaywrightDriver

@@ -37,14 +37,13 @@ def build_crud_params():
 #     card_id = trello_service.create_card_and_verify(get_list_id, origin_name)
 #     trello_service.update_card_and_verify(update_name, card_id)
 
-# 這裡要詢問不會寫，知道要把Create.Delete放在這個function但要怎麼?? build_crud_params好像要用這個但不知道怎麼用
-# @pytest.fixture.parametrize("create_name, update_name", build_crud_params())
-# def create_card(trello_service, get_list_id):
+
+
+# @pytest.mark.parametrize("create_name, update_name", build_crud_params())
+# def test_create_card(trello_service, get_list_id, create_name, update_name):
 #     # ===== setup =====Create
 #     card_id = trello_service.create_card_and_verify(get_list_id, create_name)
-#     yield card_id
-#     # ===== teardown =====Delete
-#     trello_service.delete_card_and_verify(card_id)
+#     return card_id
 
 # 測試完整crud
 @pytest.mark.parametrize("create_name, update_name", build_crud_params())

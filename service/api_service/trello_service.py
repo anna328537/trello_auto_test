@@ -78,4 +78,32 @@ class TrelloService:
         for c in delete_card_ids:
             self.delete_card_and_verify(card_id=c)
 
+    # ===== 以下是 for UI 測試的 assert =====
+    # UI 操作完成後，透過 API 確認資料真的存進 Trello 伺服器
+
+    def _get_list_id(self, board_id, list_name):
+        # 內部用：用列表名稱找出 list_id
+        lists = self.operation.get_lists_on_a_board(board_id=board_id).json()
+        list_ids = [l["id"] for l in lists if l["name"] == list_name]
+        assert list_ids, f"看板上找不到列表：{list_name}"
+        return list_ids[0]
+
+    def verify_list_on_board(self, board_id, list_name):
+        # 確認看板上有這個列表
+        self._get_list_id(board_id=board_id, list_name=list_name)
+
+    def verify_cards_in_list(self, board_id, list_name, card_names):
+        # 確認列表裡的卡片名稱、數量、順序都跟預期一樣
+        list_id = self._get_list_id(board_id=board_id, list_name=list_name)
+        actual_names = [c.name for c in self.operation.get_card_on_a_list(list_id=list_id)]
+        assert actual_names == card_names, f"列表 {list_name} 的卡片不符：預期 {card_names}，實際 {actual_names}"
+
+    def verify_card_desc(self, board_id, list_name, card_name, card_desc):
+        # 確認卡片描述有存進去
+        list_id = self._get_list_id(board_id=board_id, list_name=list_name)
+        card_ids = [c.card_id for c in self.operation.get_card_on_a_list(list_id=list_id) if c.name == card_name]
+        assert card_ids, f"列表 {list_name} 裡找不到卡片：{card_name}"
+        actual_desc = self.operation.get_card(card_id=card_ids[0]).json()["desc"]
+        assert actual_desc == card_desc, f"卡片 {card_name} 的描述不符：預期 {card_desc}，實際 {actual_desc}"
+
 

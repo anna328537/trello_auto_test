@@ -100,6 +100,12 @@ class CoreElement(ABC, Generic[T]):
         raise NotImplementedError
 
     @abstractmethod
+    def dispatch_click(self, timeout: int | None = None, retry: bool = True) -> None:
+        """直接對元素送出 click 事件，不用滑鼠點座標；元素被其他視窗蓋住也能點到。
+        只用來關干擾用的彈窗，測試流程本身請用 click"""
+        raise NotImplementedError
+
+    @abstractmethod
     def press(self, key:str, timeout: int | None = None, retry: bool = True) -> None:
         raise NotImplementedError
 
@@ -114,4 +120,9 @@ class CoreElement(ABC, Generic[T]):
     @abstractmethod
     def focus(self, timeout: int | None = None, retry: bool = True) -> None:
         """強制讓元素取得焦點"""
+        raise NotImplementedError
+
+    @abstractmethod
+    def wait_hidden(self, timeout: int | None = None) -> None:
+        """等待元素消失（隱藏或從頁面移除），例如等描述編輯器收起來再按 Esc 關卡片"""
         raise NotImplementedError

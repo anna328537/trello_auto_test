@@ -1,11 +1,11 @@
 
-# test_full_flow_new.py 用：一筆 = 一次完整流程（新增列表 → 新增卡片 → 新增描述）
+# ===== case1：test_full_flow_new.py 用：一筆 = 一次完整流程（新增列表 → 新增卡片 → 新增描述）
 ui_full_flow_cases:
   - list_name: test_UI新增列表
     card_name: test_UI新增卡片
     card_desc: 這是 UI 新增的卡片描述
 
-# ===== case2：同一個列表新增 10 張卡片 =====
+# ===== case2：同一個列表新增多張卡片 =====
 # test_create_multiple_cards 用：一筆 = 一個列表 + 一串卡片（for 迴圈逐張建立）
 ui_multiple_cards_cases:
   - list_name: 大量卡片測試
@@ -18,7 +18,7 @@ ui_multiple_cards_cases:
       - 卡片6
       - 卡片7
 
-# ===== case4：一個看板有兩個列表，一個列表 3 張卡片、另一個列表 2 張卡片 =====
+# ===== case3：一個看板有兩個列表，一個列表 3 張卡片、另一個列表 2 張卡片 =====
 # test_create_lists_with_cards 用：一筆 = 一個看板；lists 裡每個列表各自帶自己的卡片
 # 外層 for 跑列表、內層 for 跑該列表的卡片
 ui_lists_with_cards_cases:

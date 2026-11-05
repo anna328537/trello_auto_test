@@ -2,7 +2,7 @@ import time
 
 from common.logger import logger
 from page_object.pages.board.board_operator_page import BoardOperatorPageOperator, BoardOperatorPageLocator
-from service.ui_service.compoents_service import ComponentsService
+from service.ui_service.components_service import ComponentsService
 
 
 class BoardOperatorService(ComponentsService):
