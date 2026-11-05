@@ -4,6 +4,20 @@ from page_object.playwright_driver.playwright_driver import PlaywrightDriver
 
 
 class BoardOperatorPageLocator:
+    # ===== UI 建立看板 =====
+    # 用上方導覽列的「建立」按鈕（每個頁面都有），不用看板列表頁的「建立新看板」方塊（只有在看板列表頁才有）
+    header_create_menu_button = CoreLocator(name='header_create', xpath='//*[@data-testid="header-create-menu-button"]')
+    create_board_button = CoreLocator(name='create_board', xpath='//*[@data-testid="create-board-button"]')
+    input_board_name = CoreLocator(name='board_name', xpath='//*[@data-testid="create-board-title-input"]')
+    create_board_submit_button = CoreLocator(name='create_board_submit', xpath='//*[@data-testid="create-board-submit-button"]')
+
+    # 看板載入完成後，上方會顯示看板名稱
+    @staticmethod
+    def board_name_display(board_name: str) -> CoreLocator:
+        return CoreLocator(name=f'board_name_display({board_name})',
+                           xpath=f'//*[@data-testid="board-name-display" and normalize-space(.)="{board_name}"]')
+
+    # ===== 列表 / 卡片 =====
     create_new_list_button = CoreLocator(name='list',xpath='//*[@data-testid="list-composer-button"]')
     # 既有列表的標題也用 list-name-textarea（在 list-header 底下），會一次找到多個元素；
     # 「新增列表」的輸入框在 <form> 裡，用 form 限定範圍才會唯一
@@ -58,6 +72,25 @@ class BoardOperatorPageLocator:
     close_card_btn = CoreLocator(name='close', xpath='//*[@id="overlay-contents"]//button[@aria-label="关闭对话框"]')
 
 class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
+    def click_header_create_button(self):
+        self._driver.find_element(BoardOperatorPageLocator.header_create_menu_button).click()
+
+    def click_create_board_button(self):
+        self._driver.find_element(BoardOperatorPageLocator.create_board_button).click()
+
+    def input_board_name(self, board_name):
+        self._driver.find_element(BoardOperatorPageLocator.input_board_name).fill(board_name)
+
+    def click_create_board_submit_button(self):
+        self._driver.find_element(BoardOperatorPageLocator.create_board_submit_button).click()
+
+    def wait_board_loaded(self, board_name):
+        # find_element 預設會等元素出現（visible）
+        # 1. 上方顯示看板名稱：代表進入的是剛建立的這個看板
+        self._driver.find_element(BoardOperatorPageLocator.board_name_display(board_name))
+        # 2. 新看板沒有列表，載入完成後會自動打開「新增列表」輸入框；看板名稱會比輸入框早出現，所以兩個都要等
+        self._driver.find_element(BoardOperatorPageLocator.input_list_name)
+
     def click_add_list_button(self):
         self._driver.find_element(BoardOperatorPageLocator.create_new_list_button).click()
 

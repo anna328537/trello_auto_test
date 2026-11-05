@@ -34,8 +34,10 @@ def login_service(get_driver, get_config):
     return service
 
 @pytest.fixture
-def get_board_service(get_driver):
-    return BoardService(get_driver)
+def get_board_service(get_board_operator_service):
+    # 原本的 BoardService 已刪除，UI 建立看板改寫在 BoardOperatorService.create_board
+    # 跟 get_list_service、get_card_service 一樣，回傳同一個 BoardOperatorService
+    return get_board_operator_service
 
 @pytest.fixture
 def get_board_operator_service(get_driver):
@@ -57,3 +59,12 @@ def create_board(trello_service):
     yield board
     # ===== teardown =====：不論測試成功或失敗，都用 API 刪除看板，避免工作區看板數量爆滿
     trello_service.delete_board_and_verify(board_id=board.board_id)
+
+@pytest.fixture
+def ui_board_name(trello_service):
+    # 給「用 UI 建立看板」的測試用（case4）
+    # ===== setup =====：只產生看板名稱，看板本身由測試用 UI 建立
+    board_name = f"test_board_UI_{time.strftime('%Y%m%d%H%M%S')}"
+    yield board_name
+    # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是 case4 要測的內容，所以用 API）
+    trello_service.delete_board_by_name_and_verify(board_name=board_name)

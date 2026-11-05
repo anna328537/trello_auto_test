@@ -40,6 +40,13 @@ class TrelloService:
         # 刪除後再查一次，應該要找不到（404）
         assert self.operation.get_board(board_id=board_id).status_code == 404
 
+    def delete_board_by_name_and_verify(self, board_name):
+        # 用看板名稱找出看板再刪除：給「用 UI 建立的看板」做 teardown 用（UI 建立時拿不到 board_id）
+        # 找不到就不刪：代表測試在 UI 建立看板之前就失敗了，沒有看板需要清除
+        for board in self.operation.get_my_boards():
+            if board.name == board_name:
+                self.delete_board_and_verify(board_id=board.board_id)
+
     def delete_card_and_verify(self, card_id):
         assert self.operation.delete_card(card_id=card_id).status_code == 200
         print(self.operation.get_card(card_id=card_id).status_code)

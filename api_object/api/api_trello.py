@@ -15,6 +15,10 @@ class TrelloAPI(RestClient):
     def del_delete_board(self, headers, board_id):
         return self.delete(url=f'/1/boards/{board_id}', headers=headers, params=self.auth_params)
 
+    def get_read_my_boards(self, headers):
+        # 取得目前帳號（token 的擁有者）所有的看板
+        return self.get(url='/1/members/me/boards', headers=headers, params=self.auth_params)
+
     def get_read_lists_on_a_board(self, headers, board_id):
         return self.get(url=f'/1/boards/{board_id}/lists', headers=headers, params=self.auth_params)
 

@@ -25,6 +25,13 @@ class TrelloOperation(TrelloAPI):
         headers = {"Content-Type": "application/json"}
         return self.del_delete_board(headers=headers, board_id=board_id)
 
+    def get_my_boards(self):
+        headers = {"Content-Type": "application/json"}
+        # 跟 get_card_on_a_list 一樣：把整包 JSON 陣列轉成 model 陣列再回傳
+        adapter = TypeAdapter(list[TrelloBoardResponse])
+        respond = self.get_read_my_boards(headers=headers)
+        return adapter.validate_python(respond.json())
+
     def get_lists_on_a_board(self, board_id):
         headers = {"Content-Type": "application/json"}
         return self.get_read_lists_on_a_board(headers=headers, board_id=board_id)

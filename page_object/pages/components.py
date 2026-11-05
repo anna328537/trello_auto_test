@@ -22,8 +22,10 @@ class TicketLocator:
 class ComponentsLocator:
      jira_popup_close_btn = CoreLocator(name='jira_popup_close', xpath="//*[@id='layer-manager-discovery-ad']//button[@title='最小化']")
      # Jira 廣告最小化後會跳出「Trello 推出新的卡片建立方式」功能介紹彈窗，會遮住整個畫面擋住點擊
-     # 用「同一個 dialog 裡有『檢視更新內容』按鈕」來限定，避免誤關到其他 dialog（例如卡片視窗）
-     feature_spotlight_close_btn = CoreLocator(name='feature_spotlight_close', xpath="//div[@role='dialog'][.//button[@aria-label='檢視更新內容']]//button[@aria-label='關閉']")
+     # 這個彈窗沒有 data-testid，按鈕文字又會隨介面語言改變（繁體「關閉 / 檢視更新內容」、簡體「忽略 / 查看更新」）
+     # 所以改用不受語言影響的結構定位：上方導覽列（authenticated-header）裡、只有 2 個按鈕的 dialog，第 1 個按鈕就是「關閉 / 忽略」
+     # 限定在導覽列裡，避免誤關到其他 dialog（例如卡片視窗）；「建立」選單和建立看板表單不是導覽列裡的 dialog，不會被抓到
+     feature_spotlight_close_btn = CoreLocator(name='feature_spotlight_close', xpath="//*[@data-testid='authenticated-header']//div[@role='dialog'][count(.//button)=2]//button[1]")
 
 class ComponentsOperator(CorePage[PlaywrightDriver]):
     def click_jira_popup_close_btn(self):

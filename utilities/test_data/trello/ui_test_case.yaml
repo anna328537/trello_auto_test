@@ -1,5 +1,6 @@
 
-# ===== case1：test_full_flow_new.py 用：一筆 = 一次完整流程（新增列表 → 新增卡片 → 新增描述）
+# ===== case1 與 case4 共用：一次完整流程（新增列表 → 新增卡片 → 新增描述） =====
+# test_login_to_create_card_by_UI（case1，全部用 UI）與 test_login_to_create_card（case4，API 建看板）用：一筆 = 一次完整流程
 ui_full_flow_cases:
   - list_name: test_UI新增列表
     card_name: test_UI新增卡片

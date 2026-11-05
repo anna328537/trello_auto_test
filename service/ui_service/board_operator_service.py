@@ -11,9 +11,17 @@ class BoardOperatorService(ComponentsService):
         self.driver = driver
         self.board_operator_operator = BoardOperatorPageOperator(driver)
 
-    # def _close_popup(self):
-    #     self.board_operator_operator.add_new_card()
-    #     self.close_jira_popup()
+    def create_board(self, board_name):
+        # 上方導覽列「建立」→「建立看板」→ 輸入看板名稱 →「建立」
+        self.board_operator_operator.click_header_create_button()
+        self.board_operator_operator.click_create_board_button()
+        self.board_operator_operator.input_board_name(board_name)
+        self.board_operator_operator.click_create_board_submit_button()
+        # 建立成功會自動進入新看板，網址會變成 /b/...
+        self.driver.expect_url_in_page(r".*/b/.*")
+        # 網址變了但畫面可能還沒載入，這時就去新增列表會找不到輸入框
+        # 所以等看板名稱出現、新增列表的輸入框自動打開，確認看板載入完成再往下
+        self.board_operator_operator.wait_board_loaded(board_name)
 
     def create_list(self, list_name="待辦事項2"):
         field = self.driver.find_element(BoardOperatorPageLocator.input_list_name, wait_until_element=False)
@@ -25,18 +33,15 @@ class BoardOperatorService(ComponentsService):
         # 如果在重新渲染前就去開卡片輸入框，輸入框會被重置收起來，所以要等列表變成正式 ID 再往下
         self.board_operator_operator.wait_list_saved(list_name)
 
-    def create_card(self, card_name = None):
-        if card_name is None:
-            card_name = "test_card"
-        # 這個對應外面那層的"新增卡片"按鈕
-        self.board_operator_operator.add_new_card_title()
-        self.board_operator_operator.input_card_name(card_name)
-        # 這個對應裡面那層的"新增卡片"按鈕
-        # self._close_popup()
-        self.board_operator_operator.add_new_card()
-        # self.board_operator_operator.add_new_card_title()
-        # self.board_operator_operator.input_card_name(card_name)
-        # self.board_operator_operator.add_new_card()
+    # 因須知道是哪個list要create crad 所以改由下方function 實作 def create_card_in_list
+    # def create_card(self, card_name = None):
+    #     if card_name is None:
+    #         card_name = "test_card"
+    #     # 這個對應外面那層的"新增卡片"按鈕
+    #     self.board_operator_operator.add_new_card_title()
+    #     self.board_operator_operator.input_card_name(card_name)
+    #     # 這個對應裡面那層的"新增卡片"按鈕
+    #     self.board_operator_operator.add_new_card()
 
     def create_card_in_list(self, list_name, card_name="test_card", attempts=2):
         # 彈窗可能在任何時候跳出來，處理器點「關閉」時點在輸入框外，Trello 會把卡片輸入框收起來
