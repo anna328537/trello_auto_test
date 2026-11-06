@@ -77,16 +77,16 @@ def test_create_lists_with_cards(login_service, get_driver, trello_service, get_
     open_board(get_driver, board)
 
     # 先把所有列表建好
-    for l in lists:
-        get_list_service.create_list(list_name=l["list_name"])
+    for list_data in lists:
+        get_list_service.create_list(list_name=list_data["list_name"])
     # 外層 for 跑列表、內層 for 跑該列表的卡片
-    for l in lists:
-        for card_name in l["card_names"]:
-            get_card_service.create_card_in_list(list_name=l["list_name"], card_name=card_name)
+    for list_data in lists:
+        for card_name in list_data["card_names"]:
+            get_card_service.create_card_in_list(list_name=list_data["list_name"], card_name=card_name)
 
     # 用 API 確認：每個列表裡的卡片都跟 yaml 一樣（例如 國語 3 張、數學 2 張）
-    for l in lists:
-        trello_service.verify_cards_in_list(board_id=board.board_id, list_name=l["list_name"], card_names=l["card_names"])
+    for list_data in lists:
+        trello_service.verify_cards_in_list(board_id=board.board_id, list_name=list_data["list_name"], card_names=list_data["card_names"])
     get_driver.screenshot(path="screen_shot/lists_with_cards_created.png")
 
 
