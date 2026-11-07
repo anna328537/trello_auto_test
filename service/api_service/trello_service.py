@@ -20,7 +20,6 @@ class TrelloService:
     #     assert res.status_code == 200
     #
     # def get_lists_on_a_board_and_verify(self):
-
     def create_card_and_verify(self, list_id, card_name):
         card_model = self.operation.create_card(list_id=list_id, card_name=card_name)
         # 因為我在 operation_trello.py 的 create_card 已經轉換好 model 了(model_validate(res.json()))

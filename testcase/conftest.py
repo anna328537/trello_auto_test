@@ -23,3 +23,18 @@ def get_base_url(get_config):
 @pytest.fixture(scope='session')
 def trello_service(get_base_url, auth_params):
     return TrelloService(get_base_url, auth_params)
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if report.when != "call": return
+    if not report.failed: return
+    # Screenshot for UI (PlaywrightDriver)
+    driver = getattr(item, "_driver_for_screenshot", None)
+    if driver:
+        try:
+            screenshot = driver.screenshot()
+            # allure.attach(screenshot, name="screenshot_on_failure", attachment_type=allure.attachment_type.PNG)
+        except Exception as e:
+            print("Screenshot failed:", e)

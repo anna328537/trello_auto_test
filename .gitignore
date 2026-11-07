@@ -12,3 +12,5 @@ __pycache__/
 Log/
 
 .idea/
+
+allure-results/
