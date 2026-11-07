@@ -31,9 +31,11 @@ def pytest_runtest_makereport(item, call):
     if report.when != "call": return
     if not report.failed: return
     # Screenshot for UI (PlaywrightDriver)
+    # 課程作業等待我補：目前沒有任何地方設定 item._driver_for_screenshot，driver 永遠是 None，失敗時不會截圖
     driver = getattr(item, "_driver_for_screenshot", None)
     if driver:
         try:
+            # 課程作業等待我補：PlaywrightDriver.screenshot 需要 path 參數，目前沒傳會出錯；allure.attach 也還沒啟用
             screenshot = driver.screenshot()
             # allure.attach(screenshot, name="screenshot_on_failure", attachment_type=allure.attachment_type.PNG)
         except Exception as e:

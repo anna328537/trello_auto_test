@@ -14,6 +14,7 @@ def get_browser():
         yield  browser
         browser.close()
 
+# 這裡不應該使用session，如果我用session代表我只能起一個url，應該用function
 @pytest.fixture(scope="session")
 def get_driver(get_browser):
     driver = PlaywrightDriver(get_browser,"https://id.atlassian.com/login?application=trello--direct-signup&continue=https%3A%2F%2Ftrello.com%2Fauth%2Fatlassian%2Fcallback&anonId=49367dea-9ceb-4c31-b2cb-54e1d792c29d")

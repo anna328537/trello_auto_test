@@ -16,8 +16,11 @@ def create_full_flow_params():
 # ===== case1：全部用 UI（登入 → 建立看板 → 建立列表 → 建立卡片 → 新增描述） =====
 # 跟 case4 對照用：case4 用 API 建看板、用 API 檢查結果；case1 每一步都走畫面，不打任何 API
 # 看板名稱由 ui_board_name fixture 產生，測試結束後由它用 API 刪除看板（teardown）
+# 課程作業等待我補：allure 尚未 import（檔案開頭要加 import allure），且尚未安裝 allure-pytest 套件，
+# 目前整個檔案在收集測試時就會出現 NameError: name 'allure' is not defined
 @allure.story("full flow")
 class TestFullFlowNew:
+    # 課程作業等待我補：放進 class 後，方法的第一個參數要是 self，目前少了 self
     @pytest.mark.parametrize("list_name, card_name, card_desc", create_full_flow_params())
     def test_login_to_create_card_by_UI(login_service, get_driver, get_board_service, get_list_service, get_card_service,
                                         ui_board_name, list_name, card_name, card_desc):
@@ -41,6 +44,7 @@ class TestFullFlowNew:
 
 
     # ===== 共用：打開看板（case2～case4 都會用到） =====
+    # 課程作業等待我補：放進 class 後，方法的第一個參數要是 self，目前少了 self
     def open_board(get_driver, board):
         # API 建立的看板不會自動開啟，直接前往看板網址
         get_driver.goto(board.url)
@@ -51,11 +55,13 @@ class TestFullFlowNew:
     # 列表名稱和卡片名稱從 yaml 的 ui_multiple_cards_cases 讀取
     multiple_cards_case = ui_yaml_data.get('ui_multiple_cards_cases')
 
+    # 課程作業等待我補：放進 class 後，方法的第一個參數要是 self，目前少了 self
     @pytest.mark.parametrize("list_name, card_names",
                              [pytest.param(c["list_name"], c["card_names"]) for c in multiple_cards_case])
     def test_create_multiple_cards(login_service, get_driver, trello_service, get_list_service, get_card_service,
                                    create_board, list_name, card_names):
         board = create_board
+        # 課程作業等待我補：open_board 已移進 class，要改成用 self.open_board(...) 呼叫
         open_board(get_driver, board)
 
         get_list_service.create_list(list_name=list_name)
@@ -72,10 +78,12 @@ class TestFullFlowNew:
     # 每個列表和它的卡片從 yaml 的 ui_lists_with_cards_cases 讀取
     lists_with_cards_case = ui_yaml_data.get('ui_lists_with_cards_cases')
 
+    # 課程作業等待我補：放進 class 後，方法的第一個參數要是 self，目前少了 self
     @pytest.mark.parametrize("lists", [pytest.param(c["lists"]) for c in lists_with_cards_case])
     def test_create_lists_with_cards(login_service, get_driver, trello_service, get_list_service, get_card_service,
                                      create_board, lists):
         board = create_board
+        # 課程作業等待我補：open_board 已移進 class，要改成用 self.open_board(...) 呼叫
         open_board(get_driver, board)
 
         # 先把所有列表建好
@@ -93,6 +101,7 @@ class TestFullFlowNew:
 
 
     # ===== case4：用 API 建看板，再用 UI 跑完整流程（新增列表 → 新增卡片 → 新增描述），用 API 檢查結果 =====
+    # 課程作業等待我補：放進 class 後，方法的第一個參數要是 self，目前少了 self
     @pytest.mark.parametrize("list_name, card_name, card_desc", create_full_flow_params())
     def test_login_to_create_card(login_service, get_driver, trello_service, get_list_service, get_card_service, create_board,
                                   list_name, card_name, card_desc):
@@ -102,6 +111,7 @@ class TestFullFlowNew:
         board = create_board
 
         # 前往看板網址
+        # 課程作業等待我補：open_board 已移進 class，要改成用 self.open_board(...) 呼叫
         open_board(get_driver, board)
         get_driver.screenshot(path="screen_shot/board_created.png")
 
