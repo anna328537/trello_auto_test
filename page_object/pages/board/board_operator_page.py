@@ -69,6 +69,8 @@ class BoardOperatorPageLocator:
     add_description_button = CoreLocator(name='description', xpath='//*[@data-testid="description-button"]')
     input_description = CoreLocator(name='description', xpath='//*[@id="ak-editor-textarea"]/p')
     save_button = CoreLocator(name='save',xpath='//*[@data-testid="description-save-button"]')
+    # 描述儲存後，卡片視窗裡顯示描述內容的區塊
+    description_content = CoreLocator(name='description_content', xpath='//*[@data-testid="description-content-area"]')
     close_card_btn = CoreLocator(name='close', xpath='//*[@id="overlay-contents"]//button[@aria-label="关闭对话框"]')
 
 class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
@@ -137,6 +139,10 @@ class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
 
     def save_button(self):
         self._driver.find_element(BoardOperatorPageLocator.save_button).click()
+
+    def get_description_text(self):
+        # 讀取卡片視窗裡顯示的描述文字（find_element 會先等描述區塊出現）
+        return self._driver.find_element(BoardOperatorPageLocator.description_content).get_text_content()
 
     def close_card_btn(self):
         self._driver.find_element(BoardOperatorPageLocator.close_card_btn).click()

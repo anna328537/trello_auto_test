@@ -1,37 +1,14 @@
-import time
-
 from common.logger import logger
 from page_object.pages.board.board_operator_page import BoardOperatorPageOperator, BoardOperatorPageLocator
 from service.ui_service.components_service import ComponentsService
 
 
-class BoardOperatorService(ComponentsService):
+# 卡片相關的 UI 操作
+class CardService(ComponentsService):
     def __init__(self, driver):
         super().__init__(driver)
         self.driver = driver
         self.board_operator_operator = BoardOperatorPageOperator(driver)
-
-    def create_board(self, board_name):
-        # 上方導覽列「建立」→「建立看板」→ 輸入看板名稱 →「建立」
-        self.board_operator_operator.click_header_create_button()
-        self.board_operator_operator.click_create_board_button()
-        self.board_operator_operator.input_board_name(board_name)
-        self.board_operator_operator.click_create_board_submit_button()
-        # 建立成功會自動進入新看板，網址會變成 /b/...
-        self.driver.expect_url_in_page(r".*/b/.*")
-        # 網址變了但畫面可能還沒載入，這時就去新增列表會找不到輸入框
-        # 所以等看板名稱出現、新增列表的輸入框自動打開，確認看板載入完成再往下
-        self.board_operator_operator.wait_board_loaded(board_name)
-
-    def create_list(self, list_name="待辦事項2"):
-        field = self.driver.find_element(BoardOperatorPageLocator.input_list_name, wait_until_element=False)
-        if not field.is_visible():
-            self.board_operator_operator.click_add_list_button()
-        self.board_operator_operator.input_list_name(list_name)
-        self.board_operator_operator.click_create_new_list_button()
-        # 剛建立的列表先用暫時 ID（Optimistic_List_...）顯示，伺服器回應後會換成正式 ID 並重新渲染
-        # 如果在重新渲染前就去開卡片輸入框，輸入框會被重置收起來，所以要等列表變成正式 ID 再往下
-        self.board_operator_operator.wait_list_saved(list_name)
 
     # 因須知道是哪個list要create crad 所以改由下方function 實作 def create_card_in_list
     # def create_card(self, card_name = None):
@@ -74,3 +51,12 @@ class BoardOperatorService(ComponentsService):
         self.board_operator_operator.input_description(card_desc)
         self.board_operator_operator.save_button()
         self.board_operator_operator.close_card_by_esc()
+
+    def verify_card_desc(self, card_name, card_desc):
+        # 用 UI 確認描述有存進去：卡片關掉後重新打開，看描述區塊顯示的文字是不是剛才輸入的
+        # （重新打開才能確認是「已儲存」的內容，不是編輯器裡還沒送出的文字）
+        self.board_operator_operator.click_card(card_name)
+        actual_desc = (self.board_operator_operator.get_description_text() or "").strip()
+        # 先關卡片再 assert：就算檢查失敗，也不會讓卡片視窗一直開著影響下一個測試
+        self.board_operator_operator.close_card_by_esc()
+        assert actual_desc == card_desc, f"卡片 {card_name} 的描述不符：預期 {card_desc}，實際 {actual_desc}"
