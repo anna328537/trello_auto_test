@@ -45,6 +45,11 @@ class CardService(ComponentsService):
         # （放在重試迴圈外：卡片已經送出了，這一步失敗不能重送，否則會多建一張）
         self.board_operator_operator.wait_card_saved(list_name, card_name)
 
+    def verify_card_in_list(self, list_name, card_name):
+        # 用 UI 確認卡片在指定的列表裡，而且已存到伺服器（卡片已換成正式 ID）
+        assert self.board_operator_operator.is_card_saved(list_name, card_name), \
+            f"列表 {list_name} 裡找不到已儲存的卡片：{card_name}"
+
     def add_card_desc(self, card_name, card_desc):
         self.board_operator_operator.click_card(card_name)
         self.board_operator_operator.click_description()

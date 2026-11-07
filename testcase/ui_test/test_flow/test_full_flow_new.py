@@ -38,6 +38,8 @@ class TestTrelloE2E:
 
         # UI 建立看板：上方「建立」→「建立看板」→ 輸入看板名稱 →「建立」，建立後會自動進入看板頁面
         get_board_service.create_board(board_name=ui_board_name)
+        # UI 檢查看板：確認目前在看板頁（網址 /b/...），而且上方顯示的看板名稱就是剛才輸入的名稱
+        get_board_service.verify_board_created(board_name=ui_board_name)
         get_driver.screenshot(path="screen_shot/board_created_by_UI.png")
 
     # ===== step2：在 step1 的看板上建立列表 → 建立卡片 =====
@@ -45,10 +47,14 @@ class TestTrelloE2E:
     def test_create_list_and_card(self, get_driver, get_list_service, get_card_service, list_name, card_name):
         # UI 建立列表：create_list 內會等列表換成正式 ID，等於用畫面確認列表已存到伺服器
         get_list_service.create_list(list_name=list_name)
+        # UI 檢查列表：確認看板上有這個列表，而且已存到伺服器（列表已換成正式 ID）
+        get_list_service.verify_list_on_board(list_name=list_name)
         get_driver.screenshot(path="screen_shot/list_created_by_UI.png")
 
         # UI 建立卡片：create_card_in_list 內會等卡片換成正式 ID，等於用畫面確認卡片已存到伺服器
         get_card_service.create_card_in_list(list_name=list_name, card_name=card_name)
+        # UI 檢查卡片：確認卡片在指定的列表裡，而且已存到伺服器（卡片已換成正式 ID）
+        get_card_service.verify_card_in_list(list_name=list_name, card_name=card_name)
         get_driver.screenshot(path="screen_shot/card_created_by_UI.png")
 
     # ===== step3：幫 step2 的卡片新增描述 =====

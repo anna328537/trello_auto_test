@@ -17,6 +17,9 @@ class BoardOperatorPageLocator:
         return CoreLocator(name=f'board_name_display({board_name})',
                            xpath=f'//*[@data-testid="board-name-display" and normalize-space(.)="{board_name}"]')
 
+    # 上方顯示的看板名稱（不限定名稱，用來讀取文字做檢查）
+    board_name_header = CoreLocator(name='board_name_header', xpath='//*[@data-testid="board-name-display"]')
+
     # ===== 列表 / 卡片 =====
     create_new_list_button = CoreLocator(name='list',xpath='//*[@data-testid="list-composer-button"]')
     # 既有列表的標題也用 list-name-textarea（在 list-header 底下），會一次找到多個元素；
@@ -118,6 +121,19 @@ class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
     def wait_card_saved(self, list_name, card_name):
         # find_element 預設會等元素出現（visible），出現就代表卡片已換成正式 ID
         self._driver.find_element(BoardOperatorPageLocator.saved_card(list_name, card_name))
+
+    # ===== 給 verify 用：讀取畫面狀態，不做判斷（assert 寫在 Service 層） =====
+    def get_board_name_text(self):
+        # 讀取上方顯示的看板名稱
+        return self._driver.find_element(BoardOperatorPageLocator.board_name_header).get_text_content()
+
+    def is_list_saved(self, list_name):
+        # 畫面上是否有這個列表，而且已換成正式 ID（已存到伺服器）
+        return self._driver.find_element(BoardOperatorPageLocator.saved_list(list_name), wait_until_element=False).is_visible()
+
+    def is_card_saved(self, list_name, card_name):
+        # 指定列表裡是否有這張卡片，而且已換成正式 ID（已存到伺服器）
+        return self._driver.find_element(BoardOperatorPageLocator.saved_card(list_name, card_name), wait_until_element=False).is_visible()
 
     def add_new_card_title_in_list(self, list_name):
         self._driver.find_element(BoardOperatorPageLocator.add_new_card_button_title_in_list(list_name)).click()
