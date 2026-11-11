@@ -8,28 +8,80 @@ ui_full_flow_cases:
 
 # ===== case2：同一個列表新增多張卡片 =====
 # test_create_multiple_cards 用：一筆 = 一個列表 + 一串卡片（for 迴圈逐張建立）
-ui_multiple_cards_cases:
-  - list_name: 大量卡片測試
-    card_names:
-      - 卡片1
-      - 卡片2
-      - 卡片3
-      - 卡片4
-      - 卡片5
-      - 卡片6
-      - 卡片7
+#ui_multiple_cards_cases:
+#  - list_name: 大量卡片測試
+#    card_names:
+#      - 卡片1
+#      - 卡片2
+#      - 卡片3
+#      - 卡片4
+#      - 卡片5
+#      - 卡片6
+#      - 卡片7
 
 # ===== case3：一個看板有兩個列表，一個列表 3 張卡片、另一個列表 2 張卡片 =====
 # test_create_lists_with_cards 用：一筆 = 一個看板；lists 裡每個列表各自帶自己的卡片
 # 外層 for 跑列表、內層 for 跑該列表的卡片
-ui_lists_with_cards_cases:
-  - lists:
-      - list_name: 國語作業
-        card_names:
-          - 國語第一課
-          - 國語第二課
-          - 國語第三課
-      - list_name: 數學作業
-        card_names:
-          - 數學第一章
-          - 數學第二章
+#ui_lists_with_cards_cases:
+#  - lists:
+#      - list_name: 國語作業
+#        card_names:
+#          - 國語第一課
+#          - 國語第二課
+#          - 國語第三課
+#      - list_name: 數學作業
+#        card_names:
+#          - 數學第一章
+#          - 數學第二章
+# ===== search bar：用上方搜尋列搜尋看板 =====
+# ui_test/components/test_top_navigation_bar.py 的 test_search_board 用：一筆 = 搜尋一個看板（看板需事先存在，不會由測試建立或刪除）
+ui_search_cases:
+  - board_name: anna_auto_test
+
+# ===== Trello 圖示：從看板頁點搜尋列左側的 Trello 圖示回到首頁 =====
+# ui_test/components/test_top_navigation_bar.py 的 test_click_logo_back_to_home 用：一筆 = 進入一個看板後點圖示回首頁（看板需事先存在，不會由測試建立或刪除）
+ui_logo_cases:
+  - board_name: anna_auto_test
+
+# ===== ui_test/list/test_list_ui.py：用 UI 在新看板上建立列表 =====
+# 一筆 = 建立一個列表（看板由 create_board_by_ui fixture 用 UI 建立，測完自動刪除）
+ui_list_cases:
+  - list_name: test_UI列表
+
+# ===== ui_test/card/test_card_ui.py 的 TestTrelloCard.test_create_card：用 UI 建立並刪除卡片 =====
+ui_card_create_cases:
+  - list_name: test_UI 建立刪除列表
+    card_name: test_UI 建立刪除卡片
+
+# ===== ui_test/card/test_card_ui.py 的 TestTrelloCard.test_update_card：用 UI 修改卡片名稱 =====
+ui_card_update_cases:
+  - list_name: test_UI 更新列表
+    card_name: test_UI 更新前卡片
+    new_card_name: test_UI 更新後卡片
+
+# ===== ui_test/card/test_card_ui.py 的 TestTrelloCard.test_full_crud_flow：用 UI 對卡片做完整 CRUD =====
+# 一筆 = 一個列表 + 一張卡片：建立（card_name）→ 讀取 → 改名（new_card_name）→ 刪除 → 再讀一次確認已刪除
+ui_card_crud_cases:
+  - list_name: test_UI CRUD列表
+    card_name: test_UI CRUD卡片
+    new_card_name: test_UI CRUD卡片_已修改
+
+# ===== ui_test/card/test_card_ui.py 的 test_add_card_label：點開卡片「新增」→「標籤」 =====
+# label_color 用 Trello 的顏色代碼：green、yellow、orange、red、purple、blue
+ui_card_label_cases:
+  - list_name: test_UI 標籤列表
+    card_name: test_UI 標籤卡片
+    label_color: blue
+
+# ===== ui_test/card/test_card_ui.py 的 test_add_card_due_date：點開卡片「新增」→「日期」 =====
+# 期限 = 今天往後 days_later 天的 due_time（24 小時制），例如 3 天後的 12:00（中午 12 點）
+ui_card_due_date_cases:
+  - list_name: test_UI 日期列表
+    card_name: test_UI 日期卡片
+    days_later: 3
+    due_time: "12:00"
+
+# ===== ui_test/card/test_card_ui.py 的 test_add_card_checklist：點開卡片「新增」→「待辦清單」（故意定位失敗） =====
+ui_card_checklist_cases:
+  - list_name: test_UI 待辦清單列表
+    card_name: test_UI 待辦清單卡片

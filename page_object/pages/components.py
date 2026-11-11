@@ -6,11 +6,34 @@ from page_object.playwright_driver.playwright_driver import PlaywrightDriver
 # components.py：存放「每個頁面都有」的共用區塊與功能
 # 例如不論在哪個頁面，最上方都有搜尋列、最左側都有 side bar，彈窗也可能在任何頁面跳出來
 
-# ===== 預留的共用區塊，之後要用時再填入正確的定位（xpath 先留空） =====
+
 class SearchLocator:
     # 最上方的搜尋列
-    pass
+    # 搜尋列一開始只是佔位用的輸入框（skeleton），點下去才會打開真正可以輸入的搜尋框
+    search_input_skeleton = CoreLocator(name='search_input_skeleton', xpath='//*[@data-testid="cross-product-search-input-skeleton"]')
+    # 打開後的搜尋框（注意這個屬性是 data-test-id，中間有連字號，跟其他元素的 data-testid 不一樣）
+    search_dialog_input = CoreLocator(name='search_dialog_input', xpath='//*[@data-test-id="search-dialog-input"]')
+    # 搜尋過一次之後，佔位輸入框就會被換成真正的搜尋框，之後不會再出現
+    # 所以「點開搜尋列」時兩個都可能是目前畫面上的那一個，用 | 合併成一個定位（兩者不會同時存在）
+    search_entry = CoreLocator(name='search_entry',
+                               xpath='//*[@data-testid="cross-product-search-input-skeleton"] | //*[@data-test-id="search-dialog-input"]')
 
+    # 搜尋結果下拉選單裡的看板：每個結果是一個 <a>，裡面的 <span name="看板名稱"> 就是看板名稱
+    # 用 name 屬性比對（使用者自訂的資料，不受介面語言影響）
+    @staticmethod
+    def search_result(board_name: str) -> CoreLocator:
+        return CoreLocator(name=f'search_result({board_name})',
+                           xpath=f'//a[@data-testid="cross-product-search-result"][.//span[@name="{board_name}"]]')
+
+class HeaderLocator:
+    # 搜尋列左側的 Trello 圖示，點擊後回到首頁
+    # 沒有 data-testid，aria-label 又會隨介面語言改變（簡體「返回主页」），所以用不受語言影響的 href="/" 定位
+    # 限定在上方導覽列（authenticated-header）裡，避免抓到頁面其他連到 "/" 的連結
+    trello_logo = CoreLocator(name='trello_logo', xpath='//*[@data-testid="authenticated-header"]//a[@href="/"]')
+    # 首頁才有的左側欄，用來確認真的回到首頁
+    home_left_sidebar = CoreLocator(name='home_left_sidebar', xpath='//*[@data-testid="home-left-sidebar"]')
+
+# ===== 預留的共用區塊，之後要用時再填入正確的定位（xpath 先留空） =====
 class SidebarLocator:
     # 最左側的 side bar
     pass
@@ -39,6 +62,41 @@ class ComponentsOperator(CorePage[PlaywrightDriver]):
     def register_popup_handler(self):
         self._driver.add_popup_handler(ComponentsLocator.jira_popup_close_btn, self.click_jira_popup_close_btn)
         self._driver.add_popup_handler(ComponentsLocator.feature_spotlight_close_btn, self.click_feature_spotlight_close_btn)
+
+# ===== 搜尋列 =====
+class SearchOperator(CorePage[PlaywrightDriver]):
+    def click_search_input(self):
+        # 點搜尋列：第一次是點佔位輸入框打開搜尋框，之後是直接點已經存在的搜尋框
+        self._driver.find_element(SearchLocator.search_entry).click()
+
+    def input_search_keyword(self, keyword):
+        self._driver.find_element(SearchLocator.search_dialog_input).fill(keyword)
+
+    def is_search_result_visible(self, board_name):
+        # 搜尋結果是打完字後才非同步載入的，所以要等它出現（find_element 預設會等元素 visible）
+        # 等不到（逾時）就代表搜尋結果裡沒有這個看板，回傳 False；判斷結果交給 Service 層 assert
+        try:
+            self._driver.find_element(SearchLocator.search_result(board_name))
+            return True
+        except Exception:
+            return False
+
+    def click_search_result(self, board_name):
+        self._driver.find_element(SearchLocator.search_result(board_name)).click()
+
+# ===== 上方導覽列 =====
+class HeaderOperator(CorePage[PlaywrightDriver]):
+    def click_trello_logo(self):
+        self._driver.find_element(HeaderLocator.trello_logo).click()
+
+    def is_home_page_visible(self):
+        # 首頁載入需要時間，所以等左側欄出現（find_element 預設會等元素 visible）
+        # 等不到（逾時）就回傳 False；判斷結果交給 Service 層 assert
+        try:
+            self._driver.find_element(HeaderLocator.home_left_sidebar)
+            return True
+        except Exception:
+            return False
 
 # ===== 預留的共用區塊 =====
 class SidebarOperator(CorePage[PlaywrightDriver]):

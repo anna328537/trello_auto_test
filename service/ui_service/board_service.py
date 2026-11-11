@@ -21,6 +21,18 @@ class BoardService(ComponentsService):
         # 所以等看板名稱出現、新增列表的輸入框自動打開，確認看板載入完成再往下
         self.board_operator_operator.wait_board_loaded(board_name)
 
+    def go_to_home(self):
+        # 瀏覽器是 session 共用，目前畫面停在哪裡取決於上一個測試（例如停在已經被刪除的看板頁）
+        # 所以需要乾淨起點的測試先回首頁：前往 trello.com，登入後會自動導向首頁 /u/使用者/boards
+        self.driver.goto("https://trello.com/")
+        self.driver.expect_url_in_page(r".*/u/.*/boards.*")
+
+    def open_board_from_home(self, board_name):
+        # 從首頁點看板方塊進入看板（不靠搜尋列，讓其他測試不會因為搜尋功能壞掉而跟著失敗）
+        self.go_to_home()
+        self.board_operator_operator.click_board_tile(board_name)
+        self.driver.expect_url_in_page(r".*/b/.*")
+
     def verify_board_created(self, board_name):
         # 用 UI 確認看板建立成功：目前在看板頁（網址 /b/...），而且上方顯示的看板名稱就是剛才輸入的名稱
         self.driver.expect_url_in_page(r".*/b/.*")

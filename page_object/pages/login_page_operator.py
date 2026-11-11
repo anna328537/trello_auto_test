@@ -6,7 +6,9 @@ from page_object.playwright_driver.playwright_driver import PlaywrightDriver
 
 
 class LoginLocator:
-    input_username = CoreLocator(name='username', xpath='//*[@id="username-_r0_"]')
+    # 原本用 id="username-_r0_"，但這個 id 是 React 依建立順序自動編號的，每次載入可能變成 _r5_、_r8_ 等，會找不到
+    # 改用網站給測試用的固定屬性 data-testid="username"，不會隨頁面載入改變
+    input_username = CoreLocator(name='username', xpath='//*[@data-testid="username"]')
     continue_button = CoreLocator(name='continue', xpath='//*[@id="login-submit"]/span')
     input_password = CoreLocator(name='password', xpath='//*[@id="password"]')
     login_button = CoreLocator(name='login', xpath='//*[@id="login-submit"]/span')

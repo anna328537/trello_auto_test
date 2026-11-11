@@ -38,6 +38,11 @@ def login_service(get_driver, get_config):
     get_driver.expect_url_in_page(r".*/boards.*")
     return service
 
+# 每個頁面都有的共用區塊（例如最上方的搜尋列）
+@pytest.fixture
+def get_components_service(get_driver):
+    return ComponentsService(get_driver)
+
 # 看板、列表、卡片各自一個 Service，測試要用哪個就在參數寫哪個 fixture
 @pytest.fixture
 def get_board_service(get_driver):
@@ -68,4 +73,18 @@ def ui_board_name(api_board_service):
     board_name = f"test_board_UI_{time.strftime('%Y%m%d%H%M%S')}"
     yield board_name
     # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是 case1 要測的內容，所以用 API）
+    api_board_service.delete_board_by_name_and_verify(board_name=board_name)
+
+@pytest.fixture
+def create_board_by_ui(login_service, get_board_service, api_board_service):
+    # 給 list、card 的 UI 測試當前置條件：用 UI 建一個暫時看板，建好後畫面會停在這個看板頁
+    # 跟 create_board（用 API 建）的差別：整個測試從前置到操作都走畫面，不依賴 API
+    # 每個測試各自產生看板名稱（不用 class 共用的 ui_board_name）：同一個 class 有多個測試時，每個測試都有自己的看板
+    board_name = f"test_board_UI_{time.strftime('%Y%m%d%H%M%S')}"
+    # ===== setup =====
+    # 先回首頁再建看板：上一個測試可能讓畫面停在已刪除的看板頁，從那裡建新看板，「新增列表」輸入框不會自動打開
+    get_board_service.go_to_home()
+    get_board_service.create_board(board_name=board_name)
+    yield board_name
+    # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是要測的內容，所以用 API）
     api_board_service.delete_board_by_name_and_verify(board_name=board_name)
