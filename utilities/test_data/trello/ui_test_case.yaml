@@ -34,12 +34,12 @@ ui_full_flow_cases:
 #          - 數學第一章
 #          - 數學第二章
 # ===== search bar：用上方搜尋列搜尋看板 =====
-# ui_test/components/test_top_navigation_bar.py 的 test_search_board 用：一筆 = 搜尋一個看板（看板需事先存在，不會由測試建立或刪除）
+# ui_test/global_features/test_top_navigation_bar.py 的 test_search_board 用：一筆 = 搜尋一個看板（看板需事先存在，不會由測試建立或刪除）
 ui_search_cases:
   - board_name: anna_auto_test
 
 # ===== Trello 圖示：從看板頁點搜尋列左側的 Trello 圖示回到首頁 =====
-# ui_test/components/test_top_navigation_bar.py 的 test_click_logo_back_to_home 用：一筆 = 進入一個看板後點圖示回首頁（看板需事先存在，不會由測試建立或刪除）
+# ui_test/global_features/test_top_navigation_bar.py 的 test_click_logo_back_to_home 用：一筆 = 進入一個看板後點圖示回首頁（看板需事先存在，不會由測試建立或刪除）
 ui_logo_cases:
   - board_name: anna_auto_test
 

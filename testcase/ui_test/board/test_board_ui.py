@@ -13,11 +13,8 @@ class TestBoardUI:
     @allure.title("建立 Trello Board")
     @allure.description("透過 點擊建立 Board")
     @allure.severity(allure.severity_level.CRITICAL)
-    def test_create_board(self, login_service, get_driver, get_board_service, ui_board_name):
-        with allure.step('前置條件：回到首頁'):
-            # 瀏覽器是 session 共用，上一個測試可能讓畫面停在其他頁（例如已刪除的看板頁）
-            get_board_service.go_to_home()
-
+    def test_create_board(self, logged_in, get_driver, get_board_service, ui_board_name):
+        # logged_in：這個測試的新分頁已套用登入狀態，一開始就在首頁，不用再先回首頁
         with allure.step(f'建立看板「{ui_board_name}」'):
             with allure.step('上方「建立」→「建立看板」→ 輸入看板名稱 →「建立」'):
                 get_board_service.create_board(board_name=ui_board_name)

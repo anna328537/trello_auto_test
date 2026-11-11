@@ -30,8 +30,9 @@ def add_card_desc_params():
 #   - 每一步是一個獨立的 testcase，報告上可以清楚看出是哪一步失敗
 #   - pytest 依照程式碼由上到下的順序執行，所以步驟順序就是這個 class 裡方法的順序
 #   - 三步共用同一個看板：ui_board_name 是 scope="class"，整個 class 跑完才用 API 刪除看板（teardown）
-#   - 瀏覽器（get_driver）是 session 共用，step1 建完看板後畫面就停在看板頁，step2、step3 接著操作
-# 注意：後面的步驟依賴前面的步驟，不能單獨執行；前一步失敗，後面的步驟也會跟著失敗
+#   - get_driver 是 function：每一步都是新的分頁（已套用登入狀態、從首頁開始），不會停在上一步的畫面
+#     所以 step2、step3 一開始要自己從首頁點看板方塊進入 step1 建的看板（依看板名稱找）
+# 注意：後面的步驟依賴前面的步驟建好的資料（看板、列表、卡片），不能單獨執行；前一步失敗，後面的步驟也會跟著失敗
 # allure：class 上放 feature、story（分組用）；title、description、severity 放在每個步驟上
 #   原本 title 放在 class 上，三個步驟在報告裡會是同一個標題，看不出是哪一步，所以改成每步各自一個 title
 @allure.feature("Trello UI Test")
@@ -42,14 +43,9 @@ class TestTrelloE2E:
     @allure.title("Full Flow Step1：登入並建立 Trello Board")
     @allure.description("Trello 登入 -> 建看板 -> 建列表 -> 建卡片 -> 建卡片描述（整個 Full Flow 流程驗證）的第 1 步：登入後用 UI 建立看板")
     @allure.severity(allure.severity_level.BLOCKER)
-    def test_login_and_create_board(self, login_service, get_driver, get_board_service, ui_board_name):
-        # 登入：login_service fixture 用 UI 登入（整個 session 只登入一次）
-
-        with allure.step('前置條件：回到首頁'):
-            # 瀏覽器是 session 共用，前面跑的測試（例如 ui_test/card）可能讓畫面停在已刪除的看板頁
-            # 從那裡建新看板，「新增列表」輸入框不會自動打開，建立看板會等不到而失敗
-            get_board_service.go_to_home()
-
+    def test_login_and_create_board(self, logged_in, get_driver, get_board_service, ui_board_name):
+        # 登入：auth_state 在整次執行開始時用 UI 登入一次並存下登入狀態；
+        # logged_in 確認這一步的新分頁已經是登入狀態、在首頁，所以不用再先回首頁
         with allure.step(f'建立看板「{ui_board_name}」'):
             with allure.step('上方「建立」→「建立看板」→ 輸入看板名稱 →「建立」'):
                 get_board_service.create_board(board_name=ui_board_name)
@@ -62,7 +58,12 @@ class TestTrelloE2E:
     @allure.description("Trello 登入 -> 建看板 -> 建列表 -> 建卡片 -> 建卡片描述（整個 Full Flow 流程驗證）的第 2 步：在 Step1 的看板上建立列表和卡片")
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.parametrize("list_name, card_name", create_list_and_card_params())
-    def test_create_list_and_card(self, get_driver, get_list_service, get_card_service, list_name, card_name):
+    def test_create_list_and_card(self, logged_in, get_driver, get_board_service, get_list_service, get_card_service,
+                                  ui_board_name, list_name, card_name):
+        with allure.step(f'前置條件：進入 Step1 建立的看板「{ui_board_name}」'):
+            # 新分頁從首頁開始，從首頁點看板方塊進入
+            get_board_service.open_board_from_home(board_name=ui_board_name)
+
         with allure.step(f'建立列表「{list_name}」'):
             with allure.step('點「新增列表」→ 輸入列表名稱 →「新增列表」，等列表存到伺服器'):
                 get_list_service.create_list(list_name=list_name)
@@ -82,7 +83,12 @@ class TestTrelloE2E:
     @allure.description("Trello 登入 -> 建看板 -> 建列表 -> 建卡片 -> 建卡片描述（整個 Full Flow 流程驗證）的第 3 步：幫 Step2 的卡片新增描述")
     @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.parametrize("card_name, card_desc", add_card_desc_params())
-    def test_add_card_desc(self, get_driver, get_card_service, card_name, card_desc):
+    def test_add_card_desc(self, logged_in, get_driver, get_board_service, get_card_service,
+                           ui_board_name, card_name, card_desc):
+        with allure.step(f'前置條件：進入 Step1 建立的看板「{ui_board_name}」'):
+            # 新分頁從首頁開始，從首頁點看板方塊進入
+            get_board_service.open_board_from_home(board_name=ui_board_name)
+
         with allure.step(f'新增卡片「{card_name}」的描述'):
             with allure.step('點開卡片 → 點描述 → 輸入描述 →「儲存」→ Esc 關閉卡片'):
                 get_card_service.add_card_desc(card_name=card_name, card_desc=card_desc)

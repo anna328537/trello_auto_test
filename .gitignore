@@ -15,3 +15,6 @@ Log/
 
 allure-results/
 allure-report/
+
+# Playwright 登入狀態（storage_state），等同登入憑證
+.auth/

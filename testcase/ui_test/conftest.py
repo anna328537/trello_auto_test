@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -6,7 +7,7 @@ from service.ui_service.components_service import ComponentsService
 from service.ui_service.board_service import BoardService
 from service.ui_service.list_service import ListService
 from service.ui_service.card_service import CardService
-from page_object.pages.login_page_operator import LoginService
+from service.ui_service.login_service import LoginService
 from page_object.playwright_driver.playwright_driver import PlaywrightDriver
 
 @pytest.fixture(scope="session")
@@ -16,29 +17,57 @@ def get_browser():
         yield  browser
         browser.close()
 
-# 這裡不應該使用session，如果我用session代表我只能起一個url，應該用function
-# 目前先維持 session：login_service 是 session（整次只登入一次），它依賴的 get_driver 不能比它短命，
-# 改成 function 會出現 ScopeMismatch；要改 function 需連同 login_service 一起調整
+LOGIN_URL = "https://id.atlassian.com/login?application=trello--direct-signup&continue=https%3A%2F%2Ftrello.com%2Fauth%2Fatlassian%2Fcallback&anonId=49367dea-9ceb-4c31-b2cb-54e1d792c29d"
+# 登入後會自動導向首頁 /u/使用者/boards
+HOME_URL = "https://trello.com/"
+# 登入狀態（cookies、localStorage）存放的位置；內容等同登入憑證，.auth/ 已加進 .gitignore，不可 commit
+AUTH_STATE_PATH = Path(".auth/storage_state.json")
+
+
 @pytest.fixture(scope="session")
-def get_driver(get_browser):
-    driver = PlaywrightDriver(get_browser,"https://id.atlassian.com/login?application=trello--direct-signup&continue=https%3A%2F%2Ftrello.com%2Fauth%2Fatlassian%2Fcallback&anonId=49367dea-9ceb-4c31-b2cb-54e1d792c29d")
+def auth_state(get_browser, get_config):
+    # ===== 用 Playwright 的 storage_state 讓「登入」只做一次 =====
+    # 1. 整次執行（session）一開始，開一個暫時的瀏覽器分頁用 UI 登入一次
+    # 2. 登入成功後，把這個分頁的 cookies、localStorage 存成檔案（storage_state）
+    # 3. 之後每個測試的 get_driver 開新分頁時套用這個檔案，一打開就是登入狀態，不用每次花 5～10 秒登入
+    # 每次執行 pytest 都重新登入、重新存檔：登入狀態會過期，不重複使用上一次的檔案
+    driver = PlaywrightDriver(get_browser, LOGIN_URL)
+    try:
+        LoginService(driver, username=get_config.get('trello_ui', 'username'),
+                     password=get_config.get('trello_ui', 'password')).login()
+        driver.expect_url_in_page(r".*/boards.*")
+        AUTH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        driver.context.storage_state(path=str(AUTH_STATE_PATH))
+    finally:
+        # 登入用的暫時分頁存完就關掉，測試不會用到它
+        driver.close()
+    yield str(AUTH_STATE_PATH)
+    # ===== teardown =====：整次執行結束就刪掉登入狀態檔，不讓登入憑證留在電腦上
+    AUTH_STATE_PATH.unlink(missing_ok=True)
+
+
+# 老師的建議：get_driver 不應該用 session（session 代表整次只能起一個頁面，測試會互相影響），應該用 function
+# 用了 storage_state 之後，每個測試開新分頁也不用重新登入，所以改成 function：
+#   - 每個測試都有自己全新的分頁，從首頁開始，不會被上一個測試停留的畫面（例如已刪除的看板頁、沒關的卡片視窗）影響
+#   - 測試結束就關掉自己的分頁（driver.close() 關的是這個測試的 browser context）
+@pytest.fixture
+def get_driver(get_browser, auth_state):
+    driver = PlaywrightDriver(get_browser, HOME_URL, storage_state=auth_state)
     try:
         ComponentsService(driver).register_popup_handler()
         yield driver
     finally:
         driver.close()
 
-@pytest.fixture(scope="session")
-def login_service(get_driver, get_config):
-    # get_driver 是 session 共用同一個瀏覽器，登入一次後就一直是登入狀態
-    # 所以登入也只做一次（scope="session"），測試裡不用再呼叫 login_service.login()
-    # 否則 parametrize 的第 2 筆以後會去找已經不存在的登入頁帳號輸入框而失敗
-    service = LoginService(get_driver, username=get_config.get('trello_ui', 'username'),password=get_config.get('trello_ui', 'password'))
-    service.login()
-    get_driver.expect_url_in_page(r".*/boards.*")
-    return service
 
-# 每個頁面都有的共用區塊（例如最上方的搜尋列）
+@pytest.fixture
+def logged_in(get_driver):
+    # setup：確認這個測試的分頁已經是登入狀態（在首頁 /u/使用者/boards），再把 driver 交給測試
+    # 登入本身由 auth_state 在 session 開始時做一次；這裡只負責確認，所以很快
+    # 不做 teardown：get_driver 已經負責關閉分頁
+    get_driver.expect_url_in_page(r".*/u/.*/boards.*")
+    return get_driver
+
 @pytest.fixture
 def get_components_service(get_driver):
     return ComponentsService(get_driver)
@@ -76,14 +105,13 @@ def ui_board_name(api_board_service):
     api_board_service.delete_board_by_name_and_verify(board_name=board_name)
 
 @pytest.fixture
-def create_board_by_ui(login_service, get_board_service, api_board_service):
+def create_board_by_ui(logged_in, get_board_service, api_board_service):
     # 給 list、card 的 UI 測試當前置條件：用 UI 建一個暫時看板，建好後畫面會停在這個看板頁
     # 跟 create_board（用 API 建）的差別：整個測試從前置到操作都走畫面，不依賴 API
     # 每個測試各自產生看板名稱（不用 class 共用的 ui_board_name）：同一個 class 有多個測試時，每個測試都有自己的看板
     board_name = f"test_board_UI_{time.strftime('%Y%m%d%H%M%S')}"
     # ===== setup =====
-    # 先回首頁再建看板：上一個測試可能讓畫面停在已刪除的看板頁，從那裡建新看板，「新增列表」輸入框不會自動打開
-    get_board_service.go_to_home()
+    # 不用再先回首頁：get_driver 改成 function 後，每個測試的新分頁一開始就在首頁（logged_in 已確認）
     get_board_service.create_board(board_name=board_name)
     yield board_name
     # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是要測的內容，所以用 API）
