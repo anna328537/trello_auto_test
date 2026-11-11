@@ -1,4 +1,5 @@
 import time
+import uuid
 from pathlib import Path
 
 import pytest
@@ -85,10 +86,20 @@ def get_list_service(get_driver):
 def get_card_service(get_driver):
     return CardService(get_driver)
 
+# ===== 產生唯一的看板名稱 =====
+# 原本只用「時間到秒」當名稱，同一秒建兩個看板就會同名（例如之後平行執行時），
+# 依名稱刪除的 teardown 會把別的測試的看板一起刪掉；所以在時間後面再加 uuid 的前 8 碼，保證不會重複
+# 格式：前綴_年月日時分秒_8碼亂數，例如 test_board_UI_20261111203015_3f9a1c2b
+#   - 保留時間：在 Trello 上看得出是什麼時候建的
+#   - 保留前綴（test_board_、test_board_UI_）：清理殘留看板時可以依前綴找
+def unique_board_name(prefix):
+    return f"{prefix}_{time.strftime('%Y%m%d%H%M%S')}_{uuid.uuid4().hex[:8]}"
+
+
 @pytest.fixture
 def create_board(api_board_service):
     # ===== setup =====：用 API 建立看板，把整個 model 交給測試（需要 url、board_id）
-    board_name = f"test_board_{time.strftime('%Y%m%d%H%M%S')}"
+    board_name = unique_board_name("test_board")
     board = api_board_service.create_board_and_verify(board_name=board_name)
     yield board
     # ===== teardown =====：不論測試成功或失敗，都用 API 刪除看板，避免工作區看板數量爆滿
@@ -99,7 +110,7 @@ def ui_board_name(api_board_service):
     # 給「用 UI 建立看板」的測試用（case1：TestTrelloE2E）
     # scope="class"：case1 拆成多個 testcase，同一個 class 內的步驟共用同一個看板名稱，整個 class 跑完才刪除
     # ===== setup =====：只產生看板名稱，看板本身由測試用 UI 建立
-    board_name = f"test_board_UI_{time.strftime('%Y%m%d%H%M%S')}"
+    board_name = unique_board_name("test_board_UI")
     yield board_name
     # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是 case1 要測的內容，所以用 API）
     api_board_service.delete_board_by_name_and_verify(board_name=board_name)
@@ -109,7 +120,7 @@ def create_board_by_ui(logged_in, get_board_service, api_board_service):
     # 給 list、card 的 UI 測試當前置條件：用 UI 建一個暫時看板，建好後畫面會停在這個看板頁
     # 跟 create_board（用 API 建）的差別：整個測試從前置到操作都走畫面，不依賴 API
     # 每個測試各自產生看板名稱（不用 class 共用的 ui_board_name）：同一個 class 有多個測試時，每個測試都有自己的看板
-    board_name = f"test_board_UI_{time.strftime('%Y%m%d%H%M%S')}"
+    board_name = unique_board_name("test_board_UI")
     # ===== setup =====
     # 不用再先回首頁：get_driver 改成 function 後，每個測試的新分頁一開始就在首頁（logged_in 已確認）
     get_board_service.create_board(board_name=board_name)
