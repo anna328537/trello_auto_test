@@ -32,19 +32,14 @@ class TestSearchBar:
     @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.parametrize("board_name", [pytest.param(c["board_name"]) for c in search_case])
     def test_search_board(self, logged_in, get_driver, get_components_service, get_board_service, board_name):
+        # 「操作」「檢查」子步驟寫在 Service 的 xxx_and_verify 方法裡
         with allure.step(f'搜尋看板「{board_name}」'):
-            with allure.step(f'點上方搜尋列 → 輸入「{board_name}」'):
-                get_components_service.search_board(board_name=board_name)
-            with allure.step('檢查搜尋結果下拉選單裡有這個看板'):
-                get_components_service.verify_search_result(board_name=board_name)
-                attach_screenshot(get_driver, "screen_shot/search_result.png", "搜尋結果")
+            get_components_service.search_board_and_verify(board_name=board_name)
+            attach_screenshot(get_driver, "screen_shot/search_result.png", "搜尋結果")
 
         with allure.step('從搜尋結果進入看板'):
-            with allure.step(f'點搜尋結果「{board_name}」'):
-                get_components_service.open_search_result(board_name=board_name)
-            with allure.step('檢查進入的是搜尋的這個看板（上方顯示的看板名稱一致）'):
-                get_board_service.verify_board_created(board_name=board_name)
-                attach_screenshot(get_driver, "screen_shot/search_board_opened.png", "進入的看板")
+            get_board_service.open_board_from_search_and_verify(board_name=board_name)
+            attach_screenshot(get_driver, "screen_shot/search_board_opened.png", "進入的看板")
 
 
 # ===== Trello 圖示：從看板頁點搜尋列左側的 Trello 圖示，是否能回到首頁 =====
@@ -58,14 +53,8 @@ class TestTrelloLogo:
     @pytest.mark.parametrize("board_name", [pytest.param(c["board_name"]) for c in logo_case])
     def test_click_logo_back_to_home(self, logged_in, get_driver, get_components_service, get_board_service, board_name):
         with allure.step(f'前置條件：進入看板「{board_name}」'):
-            with allure.step(f'前往首頁 → 點看板方塊「{board_name}」'):
-                get_board_service.open_board_from_home(board_name=board_name)
-            with allure.step('檢查目前在這個看板頁（上方顯示的看板名稱一致）'):
-                get_board_service.verify_board_created(board_name=board_name)
+            get_board_service.open_board_from_home_and_verify(board_name=board_name)
 
         with allure.step('點 Trello 圖示回到首頁'):
-            with allure.step('點搜尋列左側的 Trello 圖示'):
-                get_components_service.back_to_home_by_logo()
-            with allure.step('檢查網址是 /u/使用者/boards，而且首頁左側欄有出現'):
-                get_components_service.verify_home_page()
-                attach_screenshot(get_driver, "screen_shot/logo_back_to_home.png", "回到首頁")
+            get_components_service.back_to_home_by_logo_and_verify()
+            attach_screenshot(get_driver, "screen_shot/logo_back_to_home.png", "回到首頁")

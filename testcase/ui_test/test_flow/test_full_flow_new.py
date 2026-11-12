@@ -46,12 +46,10 @@ class TestTrelloE2E:
     def test_login_and_create_board(self, logged_in, get_driver, get_board_service, ui_board_name):
         # 登入：auth_state 在整次執行開始時用 UI 登入一次並存下登入狀態；
         # logged_in 確認這一步的新分頁已經是登入狀態、在首頁，所以不用再先回首頁
+        # 「操作」「檢查」子步驟寫在 Service 的 xxx_and_verify 方法裡
         with allure.step(f'建立看板「{ui_board_name}」'):
-            with allure.step('上方「建立」→「建立看板」→ 輸入看板名稱 →「建立」'):
-                get_board_service.create_board(board_name=ui_board_name)
-            with allure.step('檢查目前在看板頁，而且上方顯示的看板名稱一致'):
-                get_board_service.verify_board_created(board_name=ui_board_name)
-                attach_screenshot(get_driver, "screen_shot/board_created_by_UI.png", "建立後的看板")
+            get_board_service.create_board_and_verify(board_name=ui_board_name)
+            attach_screenshot(get_driver, "screen_shot/board_created_by_UI.png", "建立後的看板")
 
     # ===== step2：在 step1 的看板上建立列表 → 建立卡片 =====
     @allure.title("Full Flow Step2：建立 Trello List 和 Card")
@@ -62,21 +60,15 @@ class TestTrelloE2E:
                                   ui_board_name, list_name, card_name):
         with allure.step(f'前置條件：進入 Step1 建立的看板「{ui_board_name}」'):
             # 新分頁從首頁開始，從首頁點看板方塊進入
-            get_board_service.open_board_from_home(board_name=ui_board_name)
+            get_board_service.open_board_from_home_and_verify(board_name=ui_board_name)
 
         with allure.step(f'建立列表「{list_name}」'):
-            with allure.step('點「新增列表」→ 輸入列表名稱 →「新增列表」，等列表存到伺服器'):
-                get_list_service.create_list(list_name=list_name)
-            with allure.step('檢查看板上有這個列表，而且已存到伺服器'):
-                get_list_service.verify_list_on_board(list_name=list_name)
-                attach_screenshot(get_driver, "screen_shot/list_created_by_UI.png", "建立後的列表")
+            get_list_service.create_list_and_verify(list_name=list_name)
+            attach_screenshot(get_driver, "screen_shot/list_created_by_UI.png", "建立後的列表")
 
         with allure.step(f'建立卡片「{card_name}」'):
-            with allure.step(f'在列表「{list_name}」新增卡片，等卡片存到伺服器'):
-                get_card_service.create_card_in_list(list_name=list_name, card_name=card_name)
-            with allure.step('檢查卡片在指定的列表裡，而且已存到伺服器'):
-                get_card_service.verify_card_in_list(list_name=list_name, card_name=card_name)
-                attach_screenshot(get_driver, "screen_shot/card_created_by_UI.png", "建立後的卡片")
+            get_card_service.create_card_in_list_and_verify(list_name=list_name, card_name=card_name)
+            attach_screenshot(get_driver, "screen_shot/card_created_by_UI.png", "建立後的卡片")
 
     # ===== step3：幫 step2 的卡片新增描述 =====
     @allure.title("Full Flow Step3：新增 Trello Card 描述")
@@ -87,14 +79,11 @@ class TestTrelloE2E:
                            ui_board_name, card_name, card_desc):
         with allure.step(f'前置條件：進入 Step1 建立的看板「{ui_board_name}」'):
             # 新分頁從首頁開始，從首頁點看板方塊進入
-            get_board_service.open_board_from_home(board_name=ui_board_name)
+            get_board_service.open_board_from_home_and_verify(board_name=ui_board_name)
 
         with allure.step(f'新增卡片「{card_name}」的描述'):
-            with allure.step('點開卡片 → 點描述 → 輸入描述 →「儲存」→ Esc 關閉卡片'):
-                get_card_service.add_card_desc(card_name=card_name, card_desc=card_desc)
-            with allure.step('重新打開卡片，檢查顯示的描述就是剛才輸入的內容'):
-                get_card_service.verify_card_desc(card_name=card_name, card_desc=card_desc)
-                attach_screenshot(get_driver, "screen_shot/card_desc_added_by_UI.png", "新增描述後的畫面")
+            get_card_service.add_card_desc_and_verify(card_name=card_name, card_desc=card_desc)
+            attach_screenshot(get_driver, "screen_shot/card_desc_added_by_UI.png", "新增描述後的畫面")
 
 
 # ===== 以下 case2～case4 先註解，目前只保留 case1（TestTrelloE2E） =====

@@ -24,8 +24,6 @@ class TestListUI:
     @pytest.mark.parametrize("list_name", [pytest.param(c["list_name"]) for c in list_case])
     def test_create_list(self, get_driver, create_board_by_ui, get_list_service, list_name):
         with allure.step(f'建立列表「{list_name}」'):
-            with allure.step('點「新增列表」→ 輸入列表名稱 →「新增列表」，等列表存到伺服器'):
-                get_list_service.create_list(list_name=list_name)
-            with allure.step('檢查看板上有這個列表，而且已存到伺服器'):
-                get_list_service.verify_list_on_board(list_name=list_name)
-                attach_screenshot(get_driver, "screen_shot/list_ui_created.png", "建立後的列表")
+            # 「操作」「檢查」子步驟寫在 create_list_and_verify 裡
+            get_list_service.create_list_and_verify(list_name=list_name)
+            attach_screenshot(get_driver, "screen_shot/list_ui_created.png", "建立後的列表")

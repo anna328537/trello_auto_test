@@ -1,6 +1,12 @@
+import allure
+
 from page_object.pages.components import ComponentsOperator, SearchOperator, HeaderOperator, SidebarOperator, TicketOperator
 
 
+# 命名規則（講義 Service 設計規則）：以業務動詞命名，動作和驗證合併成一個方法 → 動作_對象_..._and_verify
+#   - 做完動作一定會檢查結果，測試不會只做動作卻忘了驗證
+#   - 方法裡用 allure.step 分成「操作」和「檢查」兩個子步驟，報告上一樣看得出是哪一段失敗
+#   - 只給內部用的檢查方法用底線開頭（例如 _verify_home_page），testcase 不直接呼叫
 class ComponentsService:
     def __init__(self, driver):
         self.driver = driver
@@ -20,26 +26,22 @@ class ComponentsService:
         self.operator.register_popup_handler()
 
     # ===== 搜尋列 =====
-    def search_board(self, board_name):
-        # 點搜尋列 → 打開搜尋框 → 輸入看板名稱（輸入後下拉選單會自動顯示搜尋結果）
-        self.search_operator.click_search_input()
-        self.search_operator.input_search_keyword(board_name)
-
-    def verify_search_result(self, board_name):
-        # 用 UI 確認搜尋結果裡有這個看板
-        assert self.search_operator.is_search_result_visible(board_name), f"搜尋結果裡找不到看板：{board_name}"
-
-    def open_search_result(self, board_name):
-        # 點搜尋結果的看板，會進入該看板頁面（網址 /b/...）
-        self.search_operator.click_search_result(board_name)
-        self.driver.expect_url_in_page(r".*/b/.*")
+    def search_board_and_verify(self, board_name):
+        with allure.step(f'點上方搜尋列 → 輸入「{board_name}」'):
+            # 輸入後下拉選單會自動顯示搜尋結果
+            self.search_operator.click_search_input()
+            self.search_operator.input_search_keyword(board_name)
+        with allure.step('檢查搜尋結果下拉選單裡有這個看板'):
+            assert self.search_operator.is_search_result_visible(board_name), f"搜尋結果裡找不到看板：{board_name}"
 
     # ===== 上方導覽列 =====
-    def back_to_home_by_logo(self):
-        # 點搜尋列左側的 Trello 圖示回到首頁
-        self.header_operator.click_trello_logo()
+    def back_to_home_by_logo_and_verify(self):
+        with allure.step('點搜尋列左側的 Trello 圖示'):
+            self.header_operator.click_trello_logo()
+        with allure.step('檢查網址是 /u/使用者/boards，而且首頁左側欄有出現'):
+            self._verify_home_page()
 
-    def verify_home_page(self):
-        # 用 UI 確認回到首頁：網址是 /u/使用者/boards，而且首頁的左側欄有出現
+    def _verify_home_page(self):
+        # 用 UI 確認在首頁：網址是 /u/使用者/boards，而且首頁的左側欄有出現
         self.driver.expect_url_in_page(r".*/u/.*/boards.*")
-        assert self.header_operator.is_home_page_visible(), "點擊 Trello 圖示後沒有回到首頁（找不到首頁左側欄）"
+        assert self.header_operator.is_home_page_visible(), "目前不在首頁（找不到首頁左側欄）"

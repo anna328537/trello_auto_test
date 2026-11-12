@@ -16,8 +16,6 @@ class TestBoardUI:
     def test_create_board(self, logged_in, get_driver, get_board_service, ui_board_name):
         # logged_in：這個測試的新分頁已套用登入狀態，一開始就在首頁，不用再先回首頁
         with allure.step(f'建立看板「{ui_board_name}」'):
-            with allure.step('上方「建立」→「建立看板」→ 輸入看板名稱 →「建立」'):
-                get_board_service.create_board(board_name=ui_board_name)
-            with allure.step('檢查目前在看板頁，而且上方顯示的看板名稱一致'):
-                get_board_service.verify_board_created(board_name=ui_board_name)
-                attach_screenshot(get_driver, "screen_shot/board_ui_created.png", "建立後的看板")
+            # 「操作」「檢查」子步驟寫在 create_board_and_verify 裡
+            get_board_service.create_board_and_verify(board_name=ui_board_name)
+            attach_screenshot(get_driver, "screen_shot/board_ui_created.png", "建立後的看板")

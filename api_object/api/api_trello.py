@@ -46,7 +46,7 @@ class TrelloAPI(RestClient):
     def get_read_card_in_a_list(self, header, list_id):
         return self.get(url=f'/1/lists/{list_id}/cards',headers=header, params=self.auth_params)
 
-# https://api.trello.com/1/cards/6aae212ee1b583bfb9e54ea9?key=***REMOVED***&token=***REMOVED***
+# https://api.trello.com/1/cards/{card_id}?key=<KEY>&token=<TOKEN>
 # auth_params ={
 #     "key":"<KEY>",
 #     "token":"<KEY>"
@@ -58,6 +58,5 @@ class TrelloAPI(RestClient):
 #     put_update_card(card_id)
 
 
-# curl --location 'https://api.trello.com/1/cards/6aae212ee1b583bfb9e54ea9?key=***REMOVED***&token=***REMOVED***' \
-# --header 'Accept: application/json' \
-# --header 'Cookie: dsc=***REMOVED***'
+# curl --location 'https://api.trello.com/1/cards/{card_id}?key=<KEY>&token=<TOKEN>' \
+# --header 'Accept: application/json'

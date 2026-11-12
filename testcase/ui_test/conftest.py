@@ -123,7 +123,7 @@ def create_board_by_ui(logged_in, get_board_service, api_board_service):
     board_name = unique_board_name("test_board_UI")
     # ===== setup =====
     # 不用再先回首頁：get_driver 改成 function 後，每個測試的新分頁一開始就在首頁（logged_in 已確認）
-    get_board_service.create_board(board_name=board_name)
+    get_board_service.create_board_and_verify(board_name=board_name)
     yield board_name
     # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是要測的內容，所以用 API）
     api_board_service.delete_board_by_name_and_verify(board_name=board_name)
