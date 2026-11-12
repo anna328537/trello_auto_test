@@ -131,6 +131,58 @@ class BoardOperatorPageLocator:
     # 儲存後卡片視窗會顯示期限，例如「11月14日 下午12:00」
     due_date_badge = CoreLocator(name='due_date_badge', xpath='//*[@data-testid="due-date-badge-with-date-range-picker"]')
 
+    # ===== 看板：修改名稱 =====
+    # 點上方的看板名稱後，會變成這個輸入框
+    board_name_input = CoreLocator(name='board_name_input', xpath='//*[@data-testid="board-name-input"]')
+
+    # ===== 看板：刪除（先註解） =====
+    # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解
+    #   - 「…」顯示選單、「關閉看板」兩個按鈕沒有 data-testid，文字 / aria-label 又會隨介面語言改變
+    #   - 改用相對位置定位的話，Trello 改版調整按鈕順序就會點錯按鈕
+    # 刪除流程要先點這兩個按鈕才走得下去，所以後面用不到的確認、永久刪除、首頁檢查也一併註解
+    # # 看板右上角「…」顯示選單：「分享」按鈕後面第一個有 aria-expanded 的按鈕
+    # board_menu_button = CoreLocator(name='board_menu_button',
+    #                                 xpath='//*[@data-testid="board-share-button"]/following::button[@aria-expanded][1]')
+    # # 選單裡的「關閉看板」：「檢舉不當使用」按鈕前面的那一個按鈕
+    # board_menu_close_board_button = CoreLocator(name='board_menu_close_board',
+    #                                             xpath='//*[@data-testid="board-menu-report-abuse-button"]/preceding::button[1]')
+    # close_board_confirm_button = CoreLocator(name='close_board_confirm', xpath='//*[@data-testid="popover-close-board-confirm"]')
+    # # 看板關閉後，選單裡才會出現「永久刪除看板」
+    # delete_board_button = CoreLocator(name='delete_board', xpath='//*[@data-testid="close-board-delete-board-button"]')
+    # delete_board_confirm_button = CoreLocator(name='delete_board_confirm',
+    #                                           xpath='//*[@data-testid="close-board-delete-board-confirm-button"]')
+    # # 首頁上任一個看板方塊：用來確認首頁的看板清單已經載入，再去判斷某個看板「不在」清單裡
+    # any_board_tile = CoreLocator(name='any_board_tile', xpath='(//a[@title and starts-with(@href, "/b/")])[1]')
+
+    # ===== 列表：讀取、修改名稱 =====
+    # 列表標題 <h2 data-testid="list-name">：點它才會進入編輯（textarea 被 h2 蓋住，直接點 textarea 點不到）
+    @staticmethod
+    def list_title(list_name: str) -> CoreLocator:
+        return CoreLocator(name=f'list_title({list_name})',
+                           xpath=BoardOperatorPageLocator._list_scope(list_name) + '//*[@data-testid="list-name"]')
+
+    # 列表標題的編輯框：aria-label 就是目前的列表名稱
+    @staticmethod
+    def list_title_textarea(list_name: str) -> CoreLocator:
+        return CoreLocator(name=f'list_title_textarea({list_name})',
+                           xpath=BoardOperatorPageLocator._list_scope(list_name) + '//*[@data-testid="list-name-textarea"]')
+
+    # ===== 列表：封存（先註解） =====
+    # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解
+    #   - 「確定嗎？系統將封存此列表」的「封存列表」確認按鈕沒有 data-testid，文字又會隨介面語言改變
+    #   - 改用「彈窗裡唯一沒有 aria-label 的按鈕」定位的話，Trello 改版在彈窗加按鈕就會點錯
+    # 封存流程最後一定要按這個確認按鈕，所以前面的「…」列表動作、「封存這個列表」也一併註解
+    # # 列表右上角「…」列表動作
+    # @staticmethod
+    # def list_edit_menu_button(list_name: str) -> CoreLocator:
+    #     return CoreLocator(name=f'list_edit_menu({list_name})',
+    #                        xpath=BoardOperatorPageLocator._list_scope(list_name) + '//*[@data-testid="list-edit-menu-button"]')
+    #
+    # list_archive_button = CoreLocator(name='list_archive', xpath='//*[@data-testid="list-actions-archive-list-button"]')
+    # # 「封存列表」確認按鈕：同一個彈窗裡另外兩個按鈕（返回、關閉）都有 aria-label，所以用「沒有 aria-label 的按鈕」定位
+    # list_archive_confirm_button = CoreLocator(name='list_archive_confirm',
+    #                                           xpath='//*[@data-testid="list-actions-popover"]//button[not(@aria-label)]')
+
 class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
     def click_header_create_button(self):
         self._driver.find_element(BoardOperatorPageLocator.header_create_menu_button).click()
@@ -319,3 +371,66 @@ class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
         self._driver.press_key("Escape")
         # 卡片開著時網址是 /c/...，關閉後會回到看板 /b/...，用網址確認真的關掉了
         self._driver.expect_url_in_page(r".*/b/.*")
+
+    # ===== 看板：修改名稱 =====
+    def input_board_title(self, new_board_name):
+        # 點上方看板名稱 → 變成輸入框 → 輸入新名稱 → Enter 儲存
+        self._driver.find_element(BoardOperatorPageLocator.board_name_header).click()
+        self._driver.find_element(BoardOperatorPageLocator.board_name_input).fill(new_board_name)
+        self._driver.press_key("Enter")
+        # 等上方顯示新名稱，代表已儲存
+        self._driver.find_element(BoardOperatorPageLocator.board_name_display(new_board_name))
+
+    # ===== 看板：刪除（先註解） =====
+    # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardOperatorPageLocator 的說明）
+    # def click_board_menu(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.board_menu_button).click()
+    #
+    # def click_board_menu_close_board(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.board_menu_close_board_button).click()
+    #
+    # def click_close_board_confirm(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.close_board_confirm_button).click()
+    #     # 確認後彈窗會關閉，等「關閉」確認按鈕消失再往下（看板已關閉）
+    #     self._driver.find_element(BoardOperatorPageLocator.close_board_confirm_button, wait_until_element=False).wait_hidden()
+    #
+    # def click_delete_board(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.delete_board_button).click()
+    #
+    # def click_delete_board_confirm(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.delete_board_confirm_button).click()
+    #
+    # def wait_home_boards_loaded(self):
+    #     # 等首頁至少出現一個看板方塊，代表看板清單已經載入（工作區固定有 anna_auto_test 這類既有看板）
+    #     self._driver.find_element(BoardOperatorPageLocator.any_board_tile)
+    #
+    # def is_board_tile_visible(self, board_name):
+    #     # 首頁上是否有這個看板的方塊（不等待：要判斷「不在」時，等待只會白白等到逾時）
+    #     return self._driver.find_element(BoardOperatorPageLocator.board_tile(board_name), wait_until_element=False).is_visible()
+
+    # ===== 列表：讀取、修改名稱 =====
+    def get_list_title_text(self, list_name):
+        # 讀取列表標題顯示的文字
+        return self._driver.find_element(BoardOperatorPageLocator.list_title(list_name)).get_text_content()
+
+    def input_list_title(self, list_name, new_list_name):
+        # 點列表標題 → 變成編輯框 → 輸入新名稱 → Enter 儲存
+        self._driver.find_element(BoardOperatorPageLocator.list_title(list_name)).click()
+        self._driver.find_element(BoardOperatorPageLocator.list_title_textarea(list_name)).fill(new_list_name)
+        # 輸入後編輯框的 aria-label 會變成新名稱，原本的定位就找不到了，所以 Enter 用鍵盤按，不從元素按
+        self._driver.press_key("Enter")
+
+    # ===== 列表：封存（先註解） =====
+    # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardOperatorPageLocator 的說明）
+    # def click_list_edit_menu(self, list_name):
+    #     self._driver.find_element(BoardOperatorPageLocator.list_edit_menu_button(list_name)).click()
+    #
+    # def click_list_archive(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.list_archive_button).click()
+    #
+    # def click_list_archive_confirm(self):
+    #     self._driver.find_element(BoardOperatorPageLocator.list_archive_confirm_button).click()
+    #
+    # def wait_list_removed(self, list_name):
+    #     # 等列表從看板上消失（find_element 預設是等「出現」，這裡要等「消失」，所以關掉預設等待、改用 wait_hidden）
+    #     self._driver.find_element(BoardOperatorPageLocator.saved_list(list_name), wait_until_element=False).wait_hidden()

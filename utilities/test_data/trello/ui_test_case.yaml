@@ -43,10 +43,11 @@ ui_search_cases:
 ui_logo_cases:
   - board_name: anna_auto_test
 
-# ===== ui_test/list/test_list_ui.py：用 UI 在新看板上建立列表 =====
-# 一筆 = 建立一個列表（看板由 create_board_by_ui fixture 用 UI 建立，測完自動刪除）
-ui_list_cases:
-  - list_name: test_UI列表
+# ===== ui_test/list/test_list_ui.py 的 TestTrelloList.test_list_full_crud_flow：用 UI 走一輪列表 CRUD =====
+# 一筆 = 建立一個列表並改名（看板由 ui_temp_board fixture 用 UI 建立，測完自動刪除）
+ui_list_crud_cases:
+  - list_name: test_UI CRUD列表
+    new_list_name: test_UI CRUD列表_已修改
 
 # ===== ui_test/card/test_card_ui.py 的 TestTrelloCard.test_create_card：用 UI 建立並刪除卡片 =====
 ui_card_create_cases:
@@ -59,7 +60,7 @@ ui_card_update_cases:
     card_name: test_UI 更新前卡片
     new_card_name: test_UI 更新後卡片
 
-# ===== ui_test/card/test_card_ui.py 的 TestTrelloCard.test_full_crud_flow：用 UI 對卡片做完整 CRUD =====
+# ===== ui_test/card/test_card_ui.py 的 TestTrelloCard.test_card_full_crud_flow：用 UI 對卡片做完整 CRUD =====
 # 一筆 = 一個列表 + 一張卡片：建立（card_name）→ 讀取 → 改名（new_card_name）→ 刪除 → 再讀一次確認已刪除
 ui_card_crud_cases:
   - list_name: test_UI CRUD列表

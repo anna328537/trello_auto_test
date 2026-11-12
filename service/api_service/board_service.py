@@ -1,7 +1,7 @@
 from api_object.operation.operation_trello import TrelloOperation
 
 
-# 看板相關的 API 操作（原本在 trello_service.py 的 TrelloService）
+
 class BoardService:
     def __init__(self, api_root_url, auth_params):
         self.operation = TrelloOperation(api_root_url, auth_params)
@@ -12,12 +12,6 @@ class BoardService:
         assert board_model.closed is False
         # 回傳整個 model：UI 測試需要 url 才能 goto 到看板，teardown 刪除時需要 board_id
         return board_model
-
-    # def get_board_and_verify(self, board_id):
-    #     res = self.operation.get_board(board_id)
-    #     assert res.status_code == 200
-    #
-    # def get_lists_on_a_board_and_verify(self):
 
     def delete_board_and_verify(self, board_id):
         assert self.operation.delete_board(board_id=board_id).status_code == 200

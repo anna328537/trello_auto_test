@@ -52,8 +52,11 @@ def auth_state(get_browser, get_config):
 #   - 每個測試都有自己全新的分頁，從首頁開始，不會被上一個測試停留的畫面（例如已刪除的看板頁、沒關的卡片視窗）影響
 #   - 測試結束就關掉自己的分頁（driver.close() 關的是這個測試的 browser context）
 @pytest.fixture
-def get_driver(get_browser, auth_state):
+def get_driver(request, get_browser, auth_state):
     driver = PlaywrightDriver(get_browser, HOME_URL, storage_state=auth_state)
+    # 把 driver 掛在這個測試（request.node）身上，測試失敗時，
+    # 最上層 conftest 的 pytest_runtest_makereport 才拿得到 driver 自動截圖
+    request.node._driver_for_screenshot = driver
     try:
         ComponentsService(driver).register_popup_handler()
         yield driver
@@ -116,7 +119,19 @@ def ui_board_name(api_board_service):
     api_board_service.delete_board_by_name_and_verify(board_name=board_name)
 
 @pytest.fixture
-def create_board_by_ui(logged_in, get_board_service, api_board_service):
+def board_crud_names(api_board_service):
+    # 給看板 CRUD 測試用：產生「原本的名稱」和「改名後的名稱」，看板本身由測試用 UI 建立、改名、刪除
+    # 改名後的名稱 = 原本名稱 + _updated，一樣是唯一的
+    board_name = unique_board_name("test_board_UI")
+    new_board_name = f"{board_name}_updated"
+    yield board_name, new_board_name
+    # ===== teardown =====：用 API 刪除看板（UI 的 Delete 步驟定位容易壞，目前先註解，所以由這裡負責刪除）
+    # 看板名稱可能是改名前（Update 之前就失敗）或改名後，所以兩個名稱都用 API 找一次並刪除；找不到就不刪
+    for name in (board_name, new_board_name):
+        api_board_service.delete_board_by_name_and_verify(board_name=name)
+
+@pytest.fixture
+def ui_temp_board(logged_in, get_board_service, api_board_service):
     # 給 list、card 的 UI 測試當前置條件：用 UI 建一個暫時看板，建好後畫面會停在這個看板頁
     # 跟 create_board（用 API 建）的差別：整個測試從前置到操作都走畫面，不依賴 API
     # 每個測試各自產生看板名稱（不用 class 共用的 ui_board_name）：同一個 class 有多個測試時，每個測試都有自己的看板

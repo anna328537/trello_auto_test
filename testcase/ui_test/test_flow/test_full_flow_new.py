@@ -33,13 +33,10 @@ def add_card_desc_params():
 #   - get_driver 是 function：每一步都是新的分頁（已套用登入狀態、從首頁開始），不會停在上一步的畫面
 #     所以 step2、step3 一開始要自己從首頁點看板方塊進入 step1 建的看板（依看板名稱找）
 # 注意：後面的步驟依賴前面的步驟建好的資料（看板、列表、卡片），不能單獨執行；前一步失敗，後面的步驟也會跟著失敗
-# allure：class 上放 feature、story（分組用）；title、description、severity 放在每個步驟上
-#   原本 title 放在 class 上，三個步驟在報告裡會是同一個標題，看不出是哪一步，所以改成每步各自一個 title
 @allure.feature("Trello UI Test")
 @allure.story("test login To Create Card full flow")
 class TestTrelloE2E:
     # ===== step1：登入 → 建立看板 =====
-    # severity BLOCKER：後面兩步都依賴這一步建好的看板，這步失敗整個流程都跑不下去
     @allure.title("Full Flow Step1：登入並建立 Trello Board")
     @allure.description("Trello 登入 -> 建看板 -> 建列表 -> 建卡片 -> 建卡片描述（整個 Full Flow 流程驗證）的第 1 步：登入後用 UI 建立看板")
     @allure.severity(allure.severity_level.BLOCKER)
@@ -88,7 +85,6 @@ class TestTrelloE2E:
 
 # ===== 以下 case2～case4 先註解，目前只保留 case1（TestTrelloE2E） =====
 # # ===== case2～case3：API 建看板 → UI 操作 → API 檢查 =====
-# # 放進 class 後，每個方法的第一個參數都要是 self；class 內的方法要用 self.方法名稱(...) 呼叫
 # @allure.story("full flow")
 # class TestFullFlow:
 #     # ===== 共用：打開看板（case2、case3 會用到） =====
@@ -115,7 +111,7 @@ class TestTrelloE2E:
 #             get_card_service.create_card_in_list(list_name=list_name, card_name=card_name)
 
 #         # 用 API 確認：卡片數量、名稱、順序都跟 yaml 一樣
-#         api_card_service.verify_cards_in_list(board_id=board.board_id, list_name=list_name, card_names=card_names)
+#         api_card_service.get_cards_in_list_and_verify(board_id=board.board_id, list_name=list_name, card_names=card_names)
 #         get_driver.screenshot(path="screen_shot/multiple_cards_created.png")
 
 
@@ -139,7 +135,7 @@ class TestTrelloE2E:
 
 #         # 用 API 確認：每個列表裡的卡片都跟 yaml 一樣（例如 國語 3 張、數學 2 張）
 #         for list_data in lists:
-#             api_card_service.verify_cards_in_list(board_id=board.board_id, list_name=list_data["list_name"], card_names=list_data["card_names"])
+#             api_card_service.get_cards_in_list_and_verify(board_id=board.board_id, list_name=list_data["list_name"], card_names=list_data["card_names"])
 #         get_driver.screenshot(path="screen_shot/lists_with_cards_created.png")
 
 
@@ -166,11 +162,11 @@ class TestTrelloE2E:
 #         # UI 在剛建立的列表裡新增卡片
 #         get_card_service.create_card_in_list(list_name=list_name, card_name=card_name)
 #         # 用 API 確認卡片真的建立在這個列表裡
-#         api_card_service.verify_cards_in_list(board_id=board.board_id, list_name=list_name, card_names=[card_name])
+#         api_card_service.get_cards_in_list_and_verify(board_id=board.board_id, list_name=list_name, card_names=[card_name])
 #         get_driver.screenshot(path="screen_shot/card_created.png")
 
 #         # UI 點開卡片新增描述
 #         get_card_service.add_card_desc(card_name=card_name, card_desc=card_desc)
 #         # 用 API 確認卡片描述真的存進去了
-#         api_card_service.verify_card_desc(board_id=board.board_id, list_name=list_name, card_name=card_name, card_desc=card_desc)
+#         api_card_service.get_card_desc_and_verify(board_id=board.board_id, list_name=list_name, card_name=card_name, card_desc=card_desc)
 #         get_driver.screenshot(path="screen_shot/card_desc_added.png")

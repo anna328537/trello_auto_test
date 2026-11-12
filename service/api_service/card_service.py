@@ -2,7 +2,7 @@ from api_object.operation.operation_trello import TrelloOperation
 from service.api_service.list_service import ListService
 
 
-# 卡片相關的 API 操作（原本在 trello_service.py 的 TrelloService）
+
 class CardService:
     def __init__(self, api_root_url, auth_params):
         self.operation = TrelloOperation(api_root_url, auth_params)
@@ -38,18 +38,18 @@ class CardService:
         for c in delete_card_ids:
             self.delete_card_and_verify(card_id=c)
 
-    # ===== 以下是 for UI 測試的 assert =====
-    # UI 操作完成後，透過 API 確認資料真的存進 Trello 伺服器
+    # ===== 以下是用 API 查詢伺服器資料並驗證的方法 =====
+    # 只負責用 API 確認資料真的存進 Trello 伺服器，不管呼叫的是 API 測試還是 UI 測試
 
-    def verify_cards_in_list(self, board_id, list_name, card_names):
+    def get_cards_in_list_and_verify(self, board_id, list_name, card_names):
         # 確認列表裡的卡片名稱、數量、順序都跟預期一樣
-        list_id = self.list_service.get_list_id(board_id=board_id, list_name=list_name)
+        list_id = self.list_service.get_list_id_and_verify(board_id=board_id, list_name=list_name)
         actual_names = [c.name for c in self.operation.get_card_on_a_list(list_id=list_id)]
         assert actual_names == card_names, f"列表 {list_name} 的卡片不符：預期 {card_names}，實際 {actual_names}"
 
-    def verify_card_desc(self, board_id, list_name, card_name, card_desc):
+    def get_card_desc_and_verify(self, board_id, list_name, card_name, card_desc):
         # 確認卡片描述有存進去
-        list_id = self.list_service.get_list_id(board_id=board_id, list_name=list_name)
+        list_id = self.list_service.get_list_id_and_verify(board_id=board_id, list_name=list_name)
         card_ids = [c.card_id for c in self.operation.get_card_on_a_list(list_id=list_id) if c.name == card_name]
         assert card_ids, f"列表 {list_name} 裡找不到卡片：{card_name}"
         actual_desc = self.operation.get_card(card_id=card_ids[0]).json()["desc"]

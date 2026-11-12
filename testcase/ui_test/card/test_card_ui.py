@@ -20,9 +20,9 @@ card_checklist_case = ui_yaml_data.get('ui_card_checklist_cases')
 
 
 # ===== 卡片（Card）基本操作：建立、刪除、更新、完整 CRUD，全部用 UI =====
-# 前置條件：create_board_by_ui fixture 用 UI 建一個暫時看板（每個測試各自一個），測試結束後用 API 刪除
+# 前置條件：ui_temp_board fixture 用 UI 建一個暫時看板（每個測試各自一個），測試結束後用 API 刪除
 # 老師的範例參數是 trello_service、list_id（API 的寫法）；這裡是 UI 測試，所以改用 UI 的 fixture：
-#   create_board_by_ui 建看板、get_list_service 建列表（取代 list_id）、get_card_service 操作卡片（取代 trello_service）
+#   ui_temp_board 建看板、get_list_service 建列表（取代 list_id）、get_card_service 操作卡片（取代 trello_service）
 # 每個測試都不依賴其他測試，可以單獨執行
 # allure.step：測試裡每個動作和檢查都包成一個步驟，報告上可以看到完整執行過程，失敗時也能直接看到是哪一步出錯
 #   外層步驟寫在測試裡，是主要流程（例如「建立 Card」）
@@ -35,7 +35,7 @@ class TestTrelloCard:
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.parametrize("list_name, card_name",
                              [pytest.param(c["list_name"], c["card_name"]) for c in card_create_case])
-    def test_create_card(self, get_driver, create_board_by_ui, get_list_service, get_card_service, list_name, card_name):
+    def test_create_card(self, get_driver, ui_temp_board, get_list_service, get_card_service, list_name, card_name):
         with allure.step(f'前置條件：建立列表「{list_name}」'):
             # 放卡片用的列表
             get_list_service.create_list_and_verify(list_name=list_name)
@@ -53,7 +53,7 @@ class TestTrelloCard:
     @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.parametrize("list_name, card_name, new_card_name",
                              [pytest.param(c["list_name"], c["card_name"], c["new_card_name"]) for c in card_update_case])
-    def test_update_card(self, get_driver, create_board_by_ui, get_list_service, get_card_service,
+    def test_update_card(self, get_driver, ui_temp_board, get_list_service, get_card_service,
                          list_name, card_name, new_card_name):
         with allure.step(f'前置條件：建立列表「{list_name}」'):
             get_list_service.create_list_and_verify(list_name=list_name)
@@ -68,13 +68,13 @@ class TestTrelloCard:
         with allure.step('刪除 Card'):
             get_card_service.delete_card_and_verify(list_name=list_name, card_name=new_card_name)
 
-    # 原本的 test_card_crud_flow 搬到這裡改名成 test_full_crud_flow，並在最後加上 Re-Read 步驟
+    # 原本的 test_card_crud_flow 搬到這裡（曾改名 test_full_crud_flow），並在最後加上 Re-Read 步驟；現在改名成 test_card_full_crud_flow，跟看板、列表的 CRUD 測試名稱區分
     @allure.title('完整 CRUD 流程')
     @allure.description('走一輪 Create → Read → Update → Delete → Re-Read')
     @allure.severity(allure.severity_level.BLOCKER)
     @pytest.mark.parametrize("list_name, card_name, new_card_name",
                              [pytest.param(c["list_name"], c["card_name"], c["new_card_name"]) for c in card_crud_case])
-    def test_full_crud_flow(self, get_driver, create_board_by_ui, get_list_service, get_card_service,
+    def test_card_full_crud_flow(self, get_driver, ui_temp_board, get_list_service, get_card_service,
                             list_name, card_name, new_card_name):
         with allure.step('完整 CRUD 流程'):
             with allure.step(f'前置條件：建立列表「{list_name}」'):
@@ -101,7 +101,7 @@ class TestTrelloCard:
 
 
 # ===== 卡片視窗「新增」→ 新增至卡片：標籤、日期、待辦清單，全部用 UI =====
-# 前置條件：create_board_by_ui 用 UI 建暫時看板（測完用 API 刪除），再用 UI 建列表和卡片
+# 前置條件：ui_temp_board 用 UI 建暫時看板（測完用 API 刪除），再用 UI 建列表和卡片
 # 每個測試都不依賴其他測試，可以單獨執行
 # allure：class 上放 feature、story（分組用）；title、description、severity 放在每個測試上
 @allure.feature("Trello UI Test")
@@ -121,7 +121,7 @@ class TestCardUI:
     @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.parametrize("list_name, card_name, label_color",
                              [pytest.param(c["list_name"], c["card_name"], c["label_color"]) for c in card_label_case])
-    def test_add_card_label(self, get_driver, create_board_by_ui, get_list_service, get_card_service,
+    def test_add_card_label(self, get_driver, ui_temp_board, get_list_service, get_card_service,
                             list_name, card_name, label_color):
         self.create_list_and_card(get_list_service, get_card_service, list_name, card_name)
 
@@ -135,7 +135,7 @@ class TestCardUI:
     @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.parametrize("list_name, card_name, days_later, due_time",
                              [pytest.param(c["list_name"], c["card_name"], c["days_later"], c["due_time"]) for c in card_due_date_case])
-    def test_add_card_due_date(self, get_driver, create_board_by_ui, get_list_service, get_card_service,
+    def test_add_card_due_date(self, get_driver, ui_temp_board, get_list_service, get_card_service,
                                list_name, card_name, days_later, due_time):
         self.create_list_and_card(get_list_service, get_card_service, list_name, card_name)
 
@@ -158,7 +158,7 @@ class TestCardUI:
     @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.parametrize("list_name, card_name",
                              [pytest.param(c["list_name"], c["card_name"]) for c in card_checklist_case])
-    def test_add_card_checklist(self, get_driver, create_board_by_ui, get_list_service, get_card_service,
+    def test_add_card_checklist(self, get_driver, ui_temp_board, get_list_service, get_card_service,
                                 list_name, card_name):
         self.create_list_and_card(get_list_service, get_card_service, list_name, card_name)
 

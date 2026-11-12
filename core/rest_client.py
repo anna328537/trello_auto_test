@@ -105,19 +105,6 @@ class RestClient:
         if json_body:
             logger.info("api json    ==>> %s", pretty_json(json_body))
 
-# trello_service = RestClient("https://api.trello.com","***REMOVED***","***REMOVED***")
-# trello_service.get("/1/boards/69e433c4d2172cfeca7e3329/lists")
 
-
-
-
-
-# url = "https://api.trello.com/1/boards/69e433c4d2172cfeca7e3329/lists"
-# params = {"key": "***REMOVED***", "token": "***REMOVED***","fields":"name,shortLink"}
-#
-# res = requests.get(url, params=params)
-#
-# print(f"這是狀態碼:{res.status_code}")   # 200
-# print(json.dumps(res.json(), indent=4, ensure_ascii=False))
 
 
