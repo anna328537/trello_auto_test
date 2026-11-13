@@ -26,7 +26,7 @@ AUTH_STATE_PATH = Path(".auth/storage_state.json")
 
 
 @pytest.fixture(scope="session")
-def auth_state(get_browser, get_config):
+def logged_in_storage_state(get_browser, get_config):
     # ===== 用 Playwright 的 storage_state 讓「登入」只做一次 =====
     # 1. 整次執行（session）一開始，開一個暫時的瀏覽器分頁用 UI 登入一次
     # 2. 登入成功後，把這個分頁的 cookies、localStorage 存成檔案（storage_state）
@@ -37,6 +37,8 @@ def auth_state(get_browser, get_config):
         LoginService(driver, username=get_config.get('trello_ui', 'username'),
                      password=get_config.get('trello_ui', 'password')).login()
         driver.expect_url_in_page(r".*/boards.*")
+        # 先關掉「功能介紹」彈窗再存檔：關掉的狀態會一起存進 storage_state，之後每個測試的分頁都不會再跳出來
+        ComponentsService(driver).dismiss_feature_spotlight_once()
         AUTH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
         driver.context.storage_state(path=str(AUTH_STATE_PATH))
     finally:
@@ -52,8 +54,8 @@ def auth_state(get_browser, get_config):
 #   - 每個測試都有自己全新的分頁，從首頁開始，不會被上一個測試停留的畫面（例如已刪除的看板頁、沒關的卡片視窗）影響
 #   - 測試結束就關掉自己的分頁（driver.close() 關的是這個測試的 browser context）
 @pytest.fixture
-def get_driver(request, get_browser, auth_state):
-    driver = PlaywrightDriver(get_browser, HOME_URL, storage_state=auth_state)
+def get_driver(request, get_browser, logged_in_storage_state):
+    driver = PlaywrightDriver(get_browser, HOME_URL, storage_state=logged_in_storage_state)
     # 把 driver 掛在這個測試（request.node）身上，測試失敗時，
     # 最上層 conftest 的 pytest_runtest_makereport 才拿得到 driver 自動截圖
     request.node._driver_for_screenshot = driver
@@ -67,7 +69,7 @@ def get_driver(request, get_browser, auth_state):
 @pytest.fixture
 def logged_in(get_driver):
     # setup：確認這個測試的分頁已經是登入狀態（在首頁 /u/使用者/boards），再把 driver 交給測試
-    # 登入本身由 auth_state 在 session 開始時做一次；這裡只負責確認，所以很快
+    # 登入本身由 logged_in_storage_state 在 session 開始時做一次；這裡只負責確認，所以很快
     # 不做 teardown：get_driver 已經負責關閉分頁
     get_driver.expect_url_in_page(r".*/u/.*/boards.*")
     return get_driver
@@ -132,13 +134,22 @@ def board_crud_names(api_board_service):
 
 @pytest.fixture
 def ui_temp_board(logged_in, get_board_service, api_board_service):
-    # 給 list、card 的 UI 測試當前置條件：用 UI 建一個暫時看板，建好後畫面會停在這個看板頁
-    # 跟 create_board（用 API 建）的差別：整個測試從前置到操作都走畫面，不依賴 API
-    # 每個測試各自產生看板名稱（不用 class 共用的 ui_board_name）：同一個 class 有多個測試時，每個測試都有自己的看板
+    # 給 list、card 的 UI 測試當前置條件：建一個暫時看板，建好後畫面會停在這個看板頁
+    # 前置條件用 API 建、被測的步驟才用 UI（業界常見做法，也是老師的建議）：
+    #   - list、card 測試要測的不是「建立看板」，用 UI 點一輪建看板只會拖慢時間、多一個容易失敗的地方
+    #   - 「用 UI 建立看板」已經由 test_board_full_crud_flow、E2E 流程（test_full_flow_new.py）負責測
+    # 每個測試各自產生看板名稱：同一個 class 有多個測試時，每個測試都有自己的看板
     board_name = unique_board_name("test_board_UI")
     # ===== setup =====
-    # 不用再先回首頁：get_driver 改成 function 後，每個測試的新分頁一開始就在首頁（logged_in 已確認）
-    get_board_service.create_board_and_verify(board_name=board_name)
+    # default_lists=False：跟用 UI 建立的新看板一樣是空的，不要 Trello 自動建立的「待辦/進行中/完成」三個列表
+    board = api_board_service.create_board_and_verify(board_name=board_name, default_lists=False)
+    try:
+        # API 建好看板後，瀏覽器不會自己跳過去：用 API 回傳的看板網址直接打開
+        get_board_service.open_board_by_url_and_verify(board_url=board.url, board_name=board_name)
+    except Exception:
+        # 打開看板失敗時 yield 之後的 teardown 不會執行，這裡先刪掉看板，避免留下測試資料
+        api_board_service.delete_board_and_verify(board_id=board.board_id)
+        raise
     yield board_name
-    # ===== teardown =====：用 API 依名稱找出看板並刪除（刪除不是要測的內容，所以用 API）
-    api_board_service.delete_board_by_name_and_verify(board_name=board_name)
+    # ===== teardown =====：用 API 刪除看板（刪除不是要測的內容，所以用 API）
+    api_board_service.delete_board_and_verify(board_id=board.board_id)

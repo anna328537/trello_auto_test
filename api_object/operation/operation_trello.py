@@ -1,8 +1,9 @@
 from pydantic import TypeAdapter
 
 from api_object.api.api_trello import TrelloAPI
-from api_object.model.trello_board_respond import TrelloBoardRequest, TrelloBoardResponse
+from api_object.model.trello_board_respond import TrelloBoardRequest, TrelloBoardResponse, TrelloBoardUpdateRequest
 from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse
+from api_object.model.trello_list_respond import TrelloListResponse, TrelloListUpdateRequest, TrelloListArchiveRequest
 
 
 class TrelloOperation(TrelloAPI):
@@ -10,15 +11,30 @@ class TrelloOperation(TrelloAPI):
     def __init__(self, api_root_url: str, auth_params):
         super().__init__(api_root_url, auth_params)
 
-    def get_board(self, board_id):
+    def get_board(self, board_id) -> TrelloBoardResponse:
+        # 看板存在時才用這個：把 respond 的 json 轉成 model 回傳
         headers = {"Content-Type": "application/json"}
-        return self.get_read_board(headers=headers, board_id=board_id)
+        res = self.get_read_board(headers=headers, board_id=board_id)
+        return TrelloBoardResponse.model_validate(res.json())
 
-    def create_board(self, board_name, default_lists=True):
+    def get_board_status_code(self, board_id) -> int:
+        # 給「刪除後確認看板不存在」用：看板不存在時 Trello 回 404，內容只是一段文字、不是看板 JSON，
+        # 沒辦法轉成 model，所以這裡只回傳 status code
+        headers = {"Content-Type": "application/json"}
+        return self.get_read_board(headers=headers, board_id=board_id).status_code
+
+    def create_board(self, board_name, default_lists=True) -> TrelloBoardResponse:
         headers = {"Content-Type": "application/json"}
         request_model = TrelloBoardRequest(name=board_name, defaultLists=default_lists)
         res = self.post_create_board(headers=headers, json_body=request_model.model_dump(by_alias=True))
         # 跟 create_card 一樣：Operation 層負責把 respond 的 json 轉成 model 再回傳
+        return TrelloBoardResponse.model_validate(res.json())
+
+    def update_board(self, board_id, new_board_name) -> TrelloBoardResponse:
+        headers = {"Content-Type": "application/json"}
+        request_model = TrelloBoardUpdateRequest(name=new_board_name)
+        res = self.put_update_board(headers=headers, json_body=request_model.model_dump(by_alias=True),
+                                    board_id=board_id)
         return TrelloBoardResponse.model_validate(res.json())
 
     def delete_board(self, board_id):
@@ -40,6 +56,26 @@ class TrelloOperation(TrelloAPI):
         headers = {"Content-Type": "application/json"}
         json_body = {"idBoard": board_id,'name':list_name}
         return self.post_create_list(headers=headers, json_body=json_body)
+
+    def get_list(self, list_id) -> TrelloListResponse:
+        # 封存後的列表一樣讀得到（closed 會是 True），所以可以直接轉成 model
+        headers = {"Content-Type": "application/json"}
+        res = self.get_read_list(headers=headers, list_id=list_id)
+        return TrelloListResponse.model_validate(res.json())
+
+    def update_list(self, list_id, new_list_name) -> TrelloListResponse:
+        headers = {"Content-Type": "application/json"}
+        request_model = TrelloListUpdateRequest(name=new_list_name)
+        res = self.put_update_list(headers=headers, json_body=request_model.model_dump(by_alias=True),
+                                   list_id=list_id)
+        return TrelloListResponse.model_validate(res.json())
+
+    def archive_list(self, list_id) -> TrelloListResponse:
+        headers = {"Content-Type": "application/json"}
+        request_model = TrelloListArchiveRequest(value=True)
+        res = self.put_archive_list(headers=headers, json_body=request_model.model_dump(by_alias=True),
+                                    list_id=list_id)
+        return TrelloListResponse.model_validate(res.json())
 
     def create_card(self, list_id, card_name):
         headers = {"Content-Type": "application/json"}

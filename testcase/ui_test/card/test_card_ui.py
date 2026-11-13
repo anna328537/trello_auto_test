@@ -9,9 +9,7 @@ from utilities.yaml_reader import YamlReader
 
 ui_yaml_data = YamlReader('utilities/test_data/trello/ui_test_case.yaml')
 
-# TestTrelloCard：建立並刪除、更新名稱、完整 CRUD 的測試資料
-card_create_case = ui_yaml_data.get('ui_card_create_cases')
-card_update_case = ui_yaml_data.get('ui_card_update_cases')
+# TestTrelloCard：完整 CRUD 的測試資料
 card_crud_case = ui_yaml_data.get('ui_card_crud_cases')
 # 標籤、日期、待辦清單的測試資料
 card_label_case = ui_yaml_data.get('ui_card_label_cases')
@@ -19,10 +17,8 @@ card_due_date_case = ui_yaml_data.get('ui_card_due_date_cases')
 card_checklist_case = ui_yaml_data.get('ui_card_checklist_cases')
 
 
-# ===== 卡片（Card）基本操作：建立、刪除、更新、完整 CRUD，全部用 UI =====
-# 前置條件：ui_temp_board fixture 用 UI 建一個暫時看板（每個測試各自一個），測試結束後用 API 刪除
-# 老師的範例參數是 trello_service、list_id（API 的寫法）；這裡是 UI 測試，所以改用 UI 的 fixture：
-#   ui_temp_board 建看板、get_list_service 建列表（取代 list_id）、get_card_service 操作卡片（取代 trello_service）
+# ===== 卡片（Card）基本操作：完整 CRUD，全部用 UI =====
+# 前置條件：ui_temp_board fixture 用 API 建一個暫時看板、用網址打開（每個測試各自一個），測試結束後用 API 刪除
 # 每個測試都不依賴其他測試，可以單獨執行
 # allure.step：測試裡每個動作和檢查都包成一個步驟，報告上可以看到完整執行過程，失敗時也能直接看到是哪一步出錯
 #   外層步驟寫在測試裡，是主要流程（例如「建立 Card」）
@@ -30,44 +26,6 @@ card_checklist_case = ui_yaml_data.get('ui_card_checklist_cases')
 @allure.feature("Trello UI Test")
 @allure.story("卡片 CRUD")
 class TestTrelloCard:
-    @allure.title('建立並刪除 Trello Card')
-    @allure.description('驗證 Card 能被建立、並能被刪除')
-    @allure.severity(allure.severity_level.CRITICAL)
-    @pytest.mark.parametrize("list_name, card_name",
-                             [pytest.param(c["list_name"], c["card_name"]) for c in card_create_case])
-    def test_create_card(self, get_driver, ui_temp_board, get_list_service, get_card_service, list_name, card_name):
-        with allure.step(f'前置條件：建立列表「{list_name}」'):
-            # 放卡片用的列表
-            get_list_service.create_list_and_verify(list_name=list_name)
-
-        with allure.step('建立 Card'):
-            get_card_service.create_card_in_list_and_verify(list_name=list_name, card_name=card_name)
-            attach_screenshot(get_driver, "screen_shot/card_created_then_delete.png", "建立後的列表")
-
-        with allure.step('刪除 Card'):
-            get_card_service.delete_card_and_verify(list_name=list_name, card_name=card_name)
-            attach_screenshot(get_driver, "screen_shot/card_deleted.png", "刪除後的列表")
-
-    @allure.title('更新 Trello Card 名稱')
-    @allure.description('驗證 Card 名稱能被更新，更新後舊名稱不見，最後刪除 Card')
-    @allure.severity(allure.severity_level.CRITICAL)
-    @pytest.mark.parametrize("list_name, card_name, new_card_name",
-                             [pytest.param(c["list_name"], c["card_name"], c["new_card_name"]) for c in card_update_case])
-    def test_update_card(self, get_driver, ui_temp_board, get_list_service, get_card_service,
-                         list_name, card_name, new_card_name):
-        with allure.step(f'前置條件：建立列表「{list_name}」'):
-            get_list_service.create_list_and_verify(list_name=list_name)
-
-        with allure.step('建立原始 Card'):
-            get_card_service.create_card_in_list_and_verify(list_name=list_name, card_name=card_name)
-
-        with allure.step(f'更新 Card 名稱為「{new_card_name}」'):
-            get_card_service.update_card_name_and_verify(list_name=list_name, card_name=card_name, new_card_name=new_card_name)
-            attach_screenshot(get_driver, "screen_shot/card_name_updated.png", "更新名稱後的列表")
-
-        with allure.step('刪除 Card'):
-            get_card_service.delete_card_and_verify(list_name=list_name, card_name=new_card_name)
-
     # 原本的 test_card_crud_flow 搬到這裡（曾改名 test_full_crud_flow），並在最後加上 Re-Read 步驟；現在改名成 test_card_full_crud_flow，跟看板、列表的 CRUD 測試名稱區分
     @allure.title('完整 CRUD 流程')
     @allure.description('走一輪 Create → Read → Update → Delete → Re-Read')
@@ -101,15 +59,13 @@ class TestTrelloCard:
 
 
 # ===== 卡片視窗「新增」→ 新增至卡片：標籤、日期、待辦清單，全部用 UI =====
-# 前置條件：ui_temp_board 用 UI 建暫時看板（測完用 API 刪除），再用 UI 建列表和卡片
+# 前置條件：ui_temp_board 用 API 建暫時看板、用網址打開（測完用 API 刪除），再用 UI 建列表和卡片
 # 每個測試都不依賴其他測試，可以單獨執行
-# allure：class 上放 feature、story（分組用）；title、description、severity 放在每個測試上
 @allure.feature("Trello UI Test")
 @allure.story("在 Card 內新增 標籤、日期、待辦清單")
 class TestCardUI:
     # ===== 共用前置條件：UI 建立列表和卡片 =====
     # 標籤、日期、待辦清單三個測試都要先有一張卡片
-    # 包成 allure.step，三個測試的報告都會記錄這段前置條件
     def create_list_and_card(self, get_list_service, get_card_service, list_name, card_name):
         with allure.step(f'前置條件：建立列表「{list_name}」和 Card「{card_name}」'):
             get_list_service.create_list_and_verify(list_name=list_name)
@@ -152,7 +108,6 @@ class TestCardUI:
 
     # ===== 待辦清單：點開卡片「新增」→「待辦清單」（故意定位失敗） =====
     # 待辦清單按鈕的定位故意寫錯（見 BoardOperatorPageLocator.card_back_checklist_button），這個測試會失敗
-    # 用來看 allure 報告怎麼呈現失敗的測試；@allure.severity 標記測試的重要程度，報告可以依嚴重程度篩選
     @allure.title('Trello Card 新增待辦清單（故意定位失敗）')
     @allure.description('透過 卡片視窗「新增」→「待辦清單」；定位故意寫錯，用來看 allure 報告怎麼呈現失敗的測試')
     @allure.severity(allure.severity_level.NORMAL)

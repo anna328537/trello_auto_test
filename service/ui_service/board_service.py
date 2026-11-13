@@ -35,6 +35,14 @@ class BoardService(ComponentsService):
         with allure.step('檢查目前在這個看板頁（上方顯示的看板名稱一致）'):
             self._verify_board_opened(board_name)
 
+    def open_board_by_url_and_verify(self, board_url, board_name):
+        # 直接用網址打開看板：給「用 API 建好看板」的前置條件用（API 回傳的 model 裡有看板網址）
+        # 不經過首頁、不點看板方塊，比較快；要測「從首頁點進看板」請用 open_board_from_home_and_verify
+        with allure.step(f'用網址直接打開看板「{board_name}」'):
+            self.driver.goto(board_url)
+        with allure.step('檢查目前在這個看板頁（上方顯示的看板名稱一致）'):
+            self._verify_board_opened(board_name)
+
     def open_board_from_search_and_verify(self, board_name):
         # 點搜尋結果的看板進入看板頁；要先用 search_board_and_verify 搜尋，下拉選單才會有結果
         # 放在 BoardService（不放 ComponentsService）：結果是「進入看板」，檢查要用看板頁的看板名稱
@@ -93,5 +101,7 @@ class BoardService(ComponentsService):
     def _verify_board_opened(self, board_name):
         # 用 UI 確認目前在看板頁（網址 /b/...），而且上方顯示的看板名稱就是預期的名稱
         self.driver.expect_url_in_page(r".*/b/.*")
+        # 先等看板名稱載入（剛進看板頁時名稱還是空的），再讀實際文字比對
+        self.board_operator_operator.wait_board_name_shown(board_name)
         actual_name = self.board_operator_operator.get_board_name_text()
         assert actual_name == board_name, f"看板名稱不符：預期 {board_name}，實際 {actual_name}"

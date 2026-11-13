@@ -20,11 +20,3 @@ class YamlReader:
 
     def get_all(self) -> dict:
         return self.data
-
-
-
-# yaml_data = YamlReader('test_data/trello/card_case.yaml')
-# create_case = yaml_data.get('create_card_cases')
-#
-# for case in create_case:
-#     print(case['name'], case['expected_status'])

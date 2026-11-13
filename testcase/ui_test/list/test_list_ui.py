@@ -14,7 +14,7 @@ list_crud_case = ui_yaml_data.get('ui_list_crud_cases')
 # ===== 列表（List）：用 UI 走一輪完整 CRUD =====
 # 目前只跑 Create → Read → Update：Delete（封存）、Re-Read 的確認按鈕沒有 data-testid，
 #   改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardOperatorPageLocator 的說明）
-# 前置條件：ui_temp_board fixture 用 UI 建一個暫時看板（畫面會停在這個看板頁），測試結束後用 API 刪除看板（列表跟著一起刪除）
+# 前置條件：ui_temp_board fixture 用 API 建一個暫時看板、用網址打開（畫面會停在這個看板頁），測試結束後用 API 刪除看板（列表跟著一起刪除）
 # 這個測試不依賴其他測試，可以單獨執行
 @allure.feature("Trello UI Test")
 @allure.story("列表 CRUD")

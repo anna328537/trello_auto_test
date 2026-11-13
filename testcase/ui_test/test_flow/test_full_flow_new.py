@@ -41,7 +41,7 @@ class TestTrelloE2E:
     @allure.description("Trello 登入 -> 建看板 -> 建列表 -> 建卡片 -> 建卡片描述（整個 Full Flow 流程驗證）的第 1 步：登入後用 UI 建立看板")
     @allure.severity(allure.severity_level.BLOCKER)
     def test_login_and_create_board(self, logged_in, get_driver, get_board_service, ui_board_name):
-        # 登入：auth_state 在整次執行開始時用 UI 登入一次並存下登入狀態；
+        # 登入：logged_in_storage_state 在整次執行開始時用 UI 登入一次並存下登入狀態；
         # logged_in 確認這一步的新分頁已經是登入狀態、在首頁，所以不用再先回首頁
         # 「操作」「檢查」子步驟寫在 Service 的 xxx_and_verify 方法裡
         with allure.step(f'建立看板「{ui_board_name}」'):

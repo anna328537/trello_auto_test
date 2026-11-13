@@ -22,6 +22,8 @@ class ListService(ComponentsService):
             # 剛建立的列表先用暫時 ID（Optimistic_List_...）顯示，伺服器回應後會換成正式 ID 並重新渲染
             # 如果在重新渲染前就去開卡片輸入框，輸入框會被重置收起來，所以要等列表變成正式 ID 再往下
             self.board_operator_operator.wait_list_saved(list_name)
+            # 關掉還開著的「新增列表」輸入框，避免下一步點列表標題時焦點跑進它、Enter 送到它而多建一個列表
+            self.board_operator_operator.close_list_composer()
         with allure.step('檢查看板上有這個列表，而且已存到伺服器'):
             # 列表已換成正式 ID，代表已存到伺服器
             assert self.board_operator_operator.is_list_saved(list_name), f"看板上找不到已儲存的列表：{list_name}"
@@ -37,8 +39,9 @@ class ListService(ComponentsService):
     def update_list_name_and_verify(self, list_name, new_list_name):
         with allure.step(f'點列表標題「{list_name}」→ 輸入「{new_list_name}」→ Enter 儲存'):
             self.board_operator_operator.input_list_title(list_name, new_list_name)
-            # 等新名稱的列表出現（已存到伺服器）再往下
+            # 等新名稱的列表出現（已存到伺服器）、舊名稱的列表消失，再往下檢查
             self.board_operator_operator.wait_list_saved(new_list_name)
+            self.board_operator_operator.wait_list_name_gone(list_name)
         with allure.step('檢查看板上已換成新名稱，而且舊名稱的列表不見了'):
             assert self.board_operator_operator.is_list_saved(new_list_name), f"看板上找不到改名後的列表：{new_list_name}"
             assert not self.board_operator_operator.is_list_saved(list_name), f"看板上還有改名前的列表：{list_name}"

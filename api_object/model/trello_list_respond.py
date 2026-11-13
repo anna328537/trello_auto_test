@@ -13,6 +13,16 @@ class TrelloListResponse(BaseModel):
     closed:StrictBool = Field(False,alias='closed')
     # id、name、id_board、closed
 
+class TrelloListUpdateRequest(BaseModel):
+    # 修改列表名稱時只送 name
+    name: StrictStr = Field(...,alias='name')
+
+
+class TrelloListArchiveRequest(BaseModel):
+    # 封存列表：value=True 封存、False 取消封存
+    value: StrictBool = Field(True,alias='value')
+
+
 class TrelloListRequest(BaseModel):
     list_id: StrictStr = Field(...,alias='id')
     name: StrictStr = Field(...,alias='name')

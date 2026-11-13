@@ -1,3 +1,7 @@
+import shutil
+import subprocess
+from pathlib import Path
+
 import allure
 import pytest
 from utilities.config_reader import ConfigReader
@@ -64,3 +68,44 @@ def pytest_runtest_makereport(item, call):
         except Exception as e:
             # 截圖本身失敗（例如瀏覽器已經關了）不能影響測試結果，只印出原因
             print("Screenshot failed:", e)
+
+def _find_allure_cmd():
+    # 用 scoop 安裝的 allure：優先直接用真正的 allure.bat
+    # 原因：shutil.which 找到的是 scoop 的捷徑檔 scoop/shims/allure.cmd，捷徑檔裡寫死了 allure.bat 的完整路徑；
+    # 使用者資料夾名稱是中文時，Windows 的 cmd（cp950）讀捷徑檔會把中文路徑讀錯，出現「系統找不到指定的路徑」
+    # 直接呼叫 allure.bat 時，路徑由 Python 傳進去，中文不會讀錯
+    scoop_allure = Path.home() / "scoop" / "apps" / "allure" / "current" / "bin" / "allure.bat"
+    if scoop_allure.exists():
+        return str(scoop_allure)
+    # 不是用 scoop 安裝的（例如 npm、手動安裝），就照一般方式從 PATH 找
+    return shutil.which("allure")
+
+
+# ===== 測試全部跑完後，自動產生 allure 報告 =====
+# pytest 只會把結果寫進 allure-results（pytest.ini 的 --alluredir），不會自動產生報告
+# 沒有重新 allure generate 的話，allure-report/index.html 會一直是舊的那份
+# 所以在整次執行結束時（pytest_sessionfinish）自動執行：
+#   allure generate allure-results -o allure-report --clean --single-file
+# 產生後直接打開 allure-report/index.html 就是這次的結果
+# trylast=True：排在其他 plugin（包含 allure 自己）之後才執行，確保結果都寫完了才產生報告
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session, exitstatus):
+    # 之後如果用 pytest-xdist 平行執行，每個 worker 也會呼叫這個 hook；只讓主程序產生一次報告
+    if hasattr(session.config, "workerinput"):
+        return
+    # 有些執行方式不會寫 allure 結果（例如 --collect-only 只收集測試），這時不用產生報告
+    results_dir = session.config.getoption("allure_report_dir", default=None)
+    if not results_dir or session.config.getoption("collectonly"):
+        return
+    # 找不到 allure 指令（電腦沒裝 allure CLI）就只提示，不影響測試結果
+    allure_cmd = _find_allure_cmd()
+    if allure_cmd is None:
+        print("\n[allure] 找不到 allure 指令，略過自動產生報告")
+        return
+    try:
+        subprocess.run([allure_cmd, "generate", results_dir, "-o", "allure-report", "--clean", "--single-file"],
+                       check=True, capture_output=True, timeout=180)
+        print("\n[allure] 報告已產生：allure-report/index.html")
+    except Exception as e:
+        # 產生報告失敗也不能讓測試變成失敗，只印出原因
+        print("\n[allure] 自動產生報告失敗：", e)

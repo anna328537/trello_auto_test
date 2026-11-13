@@ -22,6 +22,16 @@ class ComponentsService:
     def close_jira_popup(self):
         self.operator.click_jira_popup_close_btn()
 
+    def dismiss_feature_spotlight_once(self, timeout=10000):
+        # 給「登入一次」用：「功能介紹」彈窗在頁面載入約 4 秒後一定會跳出來，關掉後的狀態會記在瀏覽器裡（storage_state）
+        # 所以登入後先在這裡等它出現、把它關掉，再存 storage_state，之後每個測試的新分頁就不會再跳出來，
+        # 不會在測試中途打斷操作（例如點列表標題、打開卡片時被它搶走點擊）
+        # 等 timeout 毫秒都沒出現（例如 Trello 拿掉這個彈窗）就直接略過，不讓測試失敗
+        with allure.step('等「功能介紹」彈窗出現並關掉，讓之後的分頁不會再跳出來'):
+            if self.operator.wait_feature_spotlight_visible(timeout=timeout):
+                self.operator.click_feature_spotlight_close_btn()
+                self.operator.wait_feature_spotlight_hidden()
+
     def register_popup_handler(self):
         self.operator.register_popup_handler()
 

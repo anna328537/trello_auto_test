@@ -1,3 +1,5 @@
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
 from page_object.core_page.core_element import CoreLocator
 from page_object.core_page.core_page import CorePage
 from page_object.playwright_driver.playwright_driver import PlaywrightDriver
@@ -33,6 +35,8 @@ class BoardOperatorPageLocator:
     # 「新增列表」的輸入框在 <form> 裡，用 form 限定範圍才會唯一
     input_list_name = CoreLocator(name='list_name',xpath='//form//*[@data-testid="list-name-textarea"]')
     create_list = CoreLocator(name='create_list',xpath='//*[@data-testid="list-composer-add-list-button"]')
+    # 「新增列表」輸入框旁邊的 X（取消列表編輯）
+    list_composer_cancel_button = CoreLocator(name='list_composer_cancel',xpath='//*[@data-testid="list-composer-cancel-button"]')
     add_new_card_button = CoreLocator(name='add_card', xpath='//*[@data-testid="list-card-composer-add-card-button"]')
     # 這個對應外面那層的"新增卡片"按鈕
     add_new_card_button_title = CoreLocator(name='add_card_title', xpath='//*[@data-testid="list-add-card-button"]')
@@ -215,6 +219,14 @@ class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
     def click_create_new_list_button(self):
         self._driver.find_element(BoardOperatorPageLocator.create_list).click()
 
+    def close_list_composer(self):
+        # 建立列表後「新增列表」輸入框會繼續開著，接著點列表標題時焦點會跑進這個輸入框，
+        # 輸入的新名稱 + Enter 就變成「再新增一個列表」，原本的列表沒有改名
+        # 輸入框裡還會跳出「從 Jira 新增列表」提示（關閉 / 試用）蓋住畫面：按 Esc 沒用、用 click 點 X 也會被擋住
+        # 所以用 dispatch_click 直接對 X 送出點擊事件，再等輸入框消失
+        self._driver.find_element(BoardOperatorPageLocator.list_composer_cancel_button).dispatch_click()
+        self._driver.find_element(BoardOperatorPageLocator.input_list_name, wait_until_element=False).wait_hidden()
+
     def add_new_card(self):
         self._driver.find_element(BoardOperatorPageLocator.add_new_card_button).click()
 
@@ -228,11 +240,24 @@ class BoardOperatorPageOperator(CorePage[PlaywrightDriver]):
         # find_element 預設會等元素出現（visible），出現就代表列表已換成正式 ID
         self._driver.find_element(BoardOperatorPageLocator.saved_list(list_name))
 
+    def wait_list_name_gone(self, list_name):
+        # 等畫面上不再有這個名稱的列表（例如改名後等舊名稱消失）
+        # 改名送出後畫面會先顯示新名稱，伺服器回應後再重新渲染，中間可能短暫還看得到舊名稱，所以要等，不能立刻檢查
+        self._driver.find_element(BoardOperatorPageLocator.saved_list(list_name), wait_until_element=False).wait_hidden()
+
     def wait_card_saved(self, list_name, card_name):
         # find_element 預設會等元素出現（visible），出現就代表卡片已換成正式 ID
         self._driver.find_element(BoardOperatorPageLocator.saved_card(list_name, card_name))
 
     # ===== 給 verify 用：讀取畫面狀態，不做判斷（assert 寫在 Service 層） =====
+    def wait_board_name_shown(self, board_name):
+        # 等上方顯示的看板名稱變成 board_name，最多等預設 timeout；等不到不拋錯（由 Service 讀實際文字後 assert，錯誤訊息比較清楚）
+        # 剛進看板頁時名稱區塊已經出現但文字還是空的，不等的話會讀到空字串
+        try:
+            self._driver.find_element(BoardOperatorPageLocator.board_name_display(board_name))
+        except PlaywrightTimeoutError:
+            pass
+
     def get_board_name_text(self):
         # 讀取上方顯示的看板名稱
         return self._driver.find_element(BoardOperatorPageLocator.board_name_header).get_text_content()

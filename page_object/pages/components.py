@@ -1,3 +1,5 @@
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
 from page_object.core_page.core_element import CoreLocator
 from page_object.core_page.core_page import CorePage
 from page_object.playwright_driver.playwright_driver import PlaywrightDriver
@@ -58,6 +60,18 @@ class ComponentsOperator(CorePage[PlaywrightDriver]):
         # 這個彈窗可能在卡片視窗打開時跳出來，「關閉」按鈕會被卡片視窗蓋住，用 click 會點不到而卡住
         # 所以改用 dispatch_click 直接對按鈕送出點擊事件
         self._driver.find_element(ComponentsLocator.feature_spotlight_close_btn).dispatch_click()
+
+    def wait_feature_spotlight_visible(self, timeout):
+        # 等「功能介紹」彈窗出現，最多等 timeout 毫秒；出現回傳 True，沒出現回傳 False（不拋錯）
+        try:
+            self._driver.find_element(ComponentsLocator.feature_spotlight_close_btn, timeout=timeout)
+            return True
+        except PlaywrightTimeoutError:
+            return False
+
+    def wait_feature_spotlight_hidden(self):
+        # 等「功能介紹」彈窗消失
+        self._driver.find_element(ComponentsLocator.feature_spotlight_close_btn, wait_until_element=False).wait_hidden()
 
     def register_popup_handler(self):
         self._driver.add_popup_handler(ComponentsLocator.jira_popup_close_btn, self.click_jira_popup_close_btn)

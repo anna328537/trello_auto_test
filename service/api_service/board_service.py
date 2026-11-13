@@ -13,10 +13,26 @@ class BoardService:
         # 回傳整個 model：UI 測試需要 url 才能 goto 到看板，teardown 刪除時需要 board_id
         return board_model
 
+    def get_board_and_verify(self, board_id, board_name):
+        # 讀取看板，確認 id、名稱跟預期一樣，而且沒有被關閉
+        board_model = self.operation.get_board(board_id=board_id)
+        assert board_model.board_id == board_id
+        assert board_model.name == board_name
+        assert board_model.closed is False
+        return board_model
+
+    def update_board_name_and_verify(self, board_id, new_board_name):
+        # 1. 修改後 Trello 回傳的看板名稱要是新名稱
+        board_model = self.operation.update_board(board_id=board_id, new_board_name=new_board_name)
+        assert board_model.name == new_board_name
+        # 2. 再讀一次，確認新名稱真的存到伺服器
+        self.get_board_and_verify(board_id=board_id, board_name=new_board_name)
+        return board_model
+
     def delete_board_and_verify(self, board_id):
         assert self.operation.delete_board(board_id=board_id).status_code == 200
         # 刪除後再查一次，應該要找不到（404）
-        assert self.operation.get_board(board_id=board_id).status_code == 404
+        assert self.operation.get_board_status_code(board_id=board_id) == 404
 
     def delete_board_by_name_and_verify(self, board_name):
         # 用看板名稱找出看板再刪除：給「用 UI 建立的看板」做 teardown 用（UI 建立時拿不到 board_id）

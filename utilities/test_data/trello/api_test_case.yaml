@@ -1,0 +1,67 @@
+
+# ===== api_test/trello/board/test_board.py 的 test_board_full_crud_flow：用 API 走一輪看板 CRUD =====
+# 一筆 = 建立一個看板（board_name）→ 讀取 → 改名（new_board_name）→ 刪除
+# 實際名稱會由 api_board_crud_names fixture 在後面加上「時間 + uuid 前 8 碼」，避免跟其他看板同名
+api_board_crud_cases:
+  - board_name: test_board_API CRUD看板
+    new_board_name: test_board_API CRUD看板_已修改
+
+# ===== api_test/trello/list/test_list.py 的 test_list_full_crud_flow：用 API 走一輪列表 CRUD =====
+# 一筆 = 建立一個列表（list_name）→ 讀取 → 改名（new_list_name）→ 封存（Trello 的列表不能真的刪除）
+# 看板由 api_temp_board fixture 用 API 建立，測完自動刪除
+api_list_crud_cases:
+  - list_name: test_API CRUD列表
+    new_list_name: test_API CRUD列表_已修改
+
+# ===== api_test/trello/card/test_card.py 的 test_card_full_crud_flow：用 API 走一輪卡片 CRUD =====
+# 一筆 = 建立一張卡片（create_name）→ 讀取 → 改名（update_name）→ 刪除（Create、Delete 由 create_card_id fixture 負責）
+# （原本在 card_case.yaml 的 crud_flow_cases）
+api_card_crud_cases:
+  - create_name: "test_初始測試卡片 1"
+    update_name: "test_修改後的卡片名稱 1"
+    desc: "test_完整生命週期測試案例 1"
+
+  - create_name: "test_初始測試卡片 2"
+    update_name: "test_修改後的卡片名稱 2"
+    desc: "test_完整生命週期測試案例 2"
+
+# ===== 以下兩組目前沒有測試在使用（test_card.py 裡對應的測試已註解），先保留 =====
+# （原本在 card_case.yaml 的 create_card_cases、update_card_cases）
+api_card_create_cases:
+  - name: 中文名稱卡片
+    new_name: "更新中文名稱卡片"
+    desc: 這是中文描述
+    expected_status: 200
+    list_id: "6aa92904ccda231352ecc899"
+
+  - name: English Card
+    new_name: "Update English Card"
+    desc: English description
+    expected_status: 200
+    list_id: "6aa92904ccda231352ecc899"
+
+  - name: "Card with \u26a0 special char \u2728"
+    new_name: "Update name Card with \u26a0 special char \u2728"
+    desc: 含特殊字元的名稱
+    expected_status: 200
+    list_id: "6aa92904ccda231352ecc899"
+
+  - name: ""
+    new_name: ""
+    desc: 空名稱測試
+    expected_status: 200
+    list_id: "6aa92904ccda231352ecc899"
+
+  - name: "兩倍字長度測試一個很長的名稱名稱名稱名稱名稱"
+    new_name: "123兩倍字長度測試一個很長的名稱名稱名稱名稱名稱"
+    desc: 長字串邊界測試
+    expected_status: 200
+    list_id: "6aa92904ccda231352ecc899"
+
+api_card_update_cases:
+  - origin_name: 原本的Case1
+    update_name: 更新Case1
+  - origin_name: 原本的Case2
+    update_name: 更新Case2
+  - origin_name: 原本的Case3
+    update_name: 更新Case3
