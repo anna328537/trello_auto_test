@@ -1,12 +1,15 @@
 from pydantic import TypeAdapter
 
-from api_object.api.api_trello import TrelloAPI
+from api_object.api.api_trello_board import TrelloBoardAPI
+from api_object.api.api_trello_list import TrelloListAPI
+from api_object.api.api_trello_card import TrelloCardAPI
 from api_object.model.trello_board_respond import TrelloBoardRequest, TrelloBoardResponse, TrelloBoardUpdateRequest
 from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse
 from api_object.model.trello_list_respond import TrelloListResponse, TrelloListUpdateRequest, TrelloListArchiveRequest
 
 
-class TrelloOperation(TrelloAPI):
+# Path 層依資源分成 board、list、card 三個檔，Operation 同時繼承三個，就能呼叫全部的 Path 方法
+class TrelloOperation(TrelloBoardAPI, TrelloListAPI, TrelloCardAPI):
 
     def __init__(self, api_root_url: str, auth_params):
         super().__init__(api_root_url, auth_params)

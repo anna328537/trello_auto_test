@@ -24,6 +24,7 @@ class CardService(ComponentsService):
     #     self.board_operator_operator.add_new_card()
 
     # ===== Create：在指定列表新增卡片 =====
+    @allure.step('UI 在列表 {list_name} 建立 Card {card_name}')
     def create_card_in_list_and_verify(self, list_name, card_name="test_card", attempts=2):
         with allure.step(f'在列表「{list_name}」新增 Card「{card_name}」，等 Card 存到伺服器'):
             # 彈窗可能在任何時候跳出來，處理器點「關閉」時點在輸入框外，Trello 會把卡片輸入框收起來
@@ -54,6 +55,7 @@ class CardService(ComponentsService):
                 f"列表 {list_name} 裡找不到已儲存的卡片：{card_name}"
 
     # ===== Read：點開卡片讀取內容 =====
+    @allure.step('UI 打開 Card {card_name}，確認視窗上的名稱')
     def open_card_and_verify_detail(self, card_name):
         with allure.step(f'點開 Card「{card_name}」→ 讀取 Card 視窗上的名稱 → 關閉 Card'):
             self.board_operator_operator.click_card(card_name)
@@ -64,6 +66,7 @@ class CardService(ComponentsService):
             assert actual_name == card_name, f"卡片視窗的名稱不符：預期 {card_name}，實際 {actual_name}"
 
     # ===== Update：修改卡片名稱 =====
+    @allure.step('UI 把 Card {card_name} 改名為 {new_card_name}')
     def update_card_name_and_verify(self, list_name, card_name, new_card_name):
         with allure.step(f'點開 Card「{card_name}」→ 點標題輸入「{new_card_name}」→ Enter 儲存 → 關閉 Card'):
             self.board_operator_operator.click_card(card_name)
@@ -78,6 +81,7 @@ class CardService(ComponentsService):
                 f"列表 {list_name} 裡還有改名前的卡片：{card_name}"
 
     # ===== Delete：刪除卡片 =====
+    @allure.step('UI 刪除 Card {card_name}')
     def delete_card_and_verify(self, list_name, card_name):
         with allure.step(f'點開 Card「{card_name}」→「動作」→「封存」→「刪除」→ 確認'):
             # Trello 要先封存才能刪除
@@ -93,6 +97,7 @@ class CardService(ComponentsService):
             self._verify_card_not_in_list(list_name, card_name)
 
     # ===== Re-Read：重新整理後再讀一次 =====
+    @allure.step('UI 重新整理看板，確認 Card {card_name} 已刪除')
     def reload_board_and_verify_card_deleted(self, list_name, card_name):
         # 跟 delete_card_and_verify 的檢查不同：重新整理會重新向伺服器讀取看板資料，
         # 可以確認卡片是真的從伺服器刪掉，而不只是畫面上暫時不見
@@ -123,6 +128,7 @@ class CardService(ComponentsService):
                 logger.info('[Service] 新增至卡片選單被關掉了，重新打開（第 %d 次）', attempt + 1)
 
     # ===== 標籤 =====
+    @allure.step('UI 幫 Card {card_name} 新增 {color} 標籤')
     def add_card_label_and_verify(self, card_name, color):
         with allure.step(f'點開 Card「{card_name}」→「新增」→「標籤」→ 點 {color} → 關閉彈窗和 Card'):
             self.board_operator_operator.click_card(card_name)
@@ -138,6 +144,7 @@ class CardService(ComponentsService):
             assert has_label, f"卡片 {card_name} 找不到 {color} 標籤"
 
     # ===== 日期 =====
+    @allure.step('UI 幫 Card {card_name} 設定期限 {due_date} {due_time}')
     def add_card_due_date_and_verify(self, card_name, due_date, due_time, expected_texts):
         # expected_texts 是期限文字裡應該要有的片段（例如 ["11月14日", "12:00"]），由測試依日期算出來
         with allure.step(f'點開 Card「{card_name}」→「新增」→「日期」→ 輸入 {due_date} {due_time} →「儲存」→ 關閉 Card'):
@@ -158,12 +165,14 @@ class CardService(ComponentsService):
     # ===== 待辦清單 =====
     # 沒有 _and_verify：待辦清單的定位故意寫錯（見 BoardOperatorPageLocator.card_back_checklist_button），
     # 這個方法一定會在點選項時失敗，走不到檢查；如果之後改成正確定位，再補上檢查並改名成 add_card_checklist_and_verify
+    @allure.step('UI 幫 Card {card_name} 新增待辦清單')
     def add_card_checklist(self, card_name):
         with allure.step(f'點開 Card「{card_name}」→「新增」→「待辦清單」'):
             self.board_operator_operator.click_card(card_name)
             self._open_add_to_card_item(self.board_operator_operator.click_card_back_checklist)
 
     # ===== 描述 =====
+    @allure.step('UI 幫 Card {card_name} 新增描述')
     def add_card_desc_and_verify(self, card_name, card_desc):
         with allure.step(f'點開 Card「{card_name}」→ 點描述 → 輸入描述 →「儲存」→ 關閉 Card'):
             self.board_operator_operator.click_card(card_name)

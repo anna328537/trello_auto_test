@@ -12,6 +12,7 @@ class BoardService(ComponentsService):
         self.driver = driver
         self.board_operator_operator = BoardOperatorPageOperator(driver)
 
+    @allure.step('UI 建立看板 {board_name}')
     def create_board_and_verify(self, board_name):
         with allure.step('上方「建立」→「建立看板」→ 輸入看板名稱 →「建立」'):
             self.board_operator_operator.click_header_create_button()
@@ -26,6 +27,7 @@ class BoardService(ComponentsService):
         with allure.step('檢查目前在看板頁，而且上方顯示的看板名稱一致'):
             self._verify_board_opened(board_name)
 
+    @allure.step('UI 從首頁進入看板 {board_name}')
     def open_board_from_home_and_verify(self, board_name):
         # 從首頁點看板方塊進入看板（不靠搜尋列，讓其他測試不會因為搜尋功能壞掉而跟著失敗）
         with allure.step(f'前往首頁 → 點看板方塊「{board_name}」'):
@@ -35,6 +37,7 @@ class BoardService(ComponentsService):
         with allure.step('檢查目前在這個看板頁（上方顯示的看板名稱一致）'):
             self._verify_board_opened(board_name)
 
+    @allure.step('UI 用網址打開看板 {board_name}')
     def open_board_by_url_and_verify(self, board_url, board_name):
         # 直接用網址打開看板：給「用 API 建好看板」的前置條件用（API 回傳的 model 裡有看板網址）
         # 不經過首頁、不點看板方塊，比較快；要測「從首頁點進看板」請用 open_board_from_home_and_verify
@@ -43,6 +46,7 @@ class BoardService(ComponentsService):
         with allure.step('檢查目前在這個看板頁（上方顯示的看板名稱一致）'):
             self._verify_board_opened(board_name)
 
+    @allure.step('UI 從搜尋結果進入看板 {board_name}')
     def open_board_from_search_and_verify(self, board_name):
         # 點搜尋結果的看板進入看板頁；要先用 search_board_and_verify 搜尋，下拉選單才會有結果
         # 放在 BoardService（不放 ComponentsService）：結果是「進入看板」，檢查要用看板頁的看板名稱
@@ -53,6 +57,7 @@ class BoardService(ComponentsService):
             self._verify_board_opened(board_name)
 
     # ===== Update：修改看板名稱 =====
+    @allure.step('UI 把看板 {board_name} 改名為 {new_board_name}')
     def update_board_name_and_verify(self, board_name, new_board_name):
         with allure.step(f'點上方看板名稱「{board_name}」→ 輸入「{new_board_name}」→ Enter 儲存'):
             self.board_operator_operator.input_board_title(new_board_name)

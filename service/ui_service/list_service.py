@@ -12,6 +12,7 @@ class ListService(ComponentsService):
         self.driver = driver
         self.board_operator_operator = BoardOperatorPageOperator(driver)
 
+    @allure.step('UI 建立列表 {list_name}')
     def create_list_and_verify(self, list_name="待辦事項2"):
         with allure.step(f'點「新增列表」→ 輸入「{list_name}」→「新增列表」，等列表存到伺服器'):
             field = self.driver.find_element(BoardOperatorPageLocator.input_list_name, wait_until_element=False)
@@ -29,6 +30,7 @@ class ListService(ComponentsService):
             assert self.board_operator_operator.is_list_saved(list_name), f"看板上找不到已儲存的列表：{list_name}"
 
     # ===== Read：讀取列表標題 =====
+    @allure.step('UI 讀取列表 {list_name} 的標題')
     def get_list_name_and_verify(self, list_name):
         with allure.step(f'讀取列表「{list_name}」的標題文字'):
             actual_name = self.board_operator_operator.get_list_title_text(list_name)
@@ -36,6 +38,7 @@ class ListService(ComponentsService):
             assert actual_name == list_name, f"列表標題不符：預期 {list_name}，實際 {actual_name}"
 
     # ===== Update：修改列表名稱 =====
+    @allure.step('UI 把列表 {list_name} 改名為 {new_list_name}')
     def update_list_name_and_verify(self, list_name, new_list_name):
         with allure.step(f'點列表標題「{list_name}」→ 輸入「{new_list_name}」→ Enter 儲存'):
             self.board_operator_operator.input_list_title(list_name, new_list_name)

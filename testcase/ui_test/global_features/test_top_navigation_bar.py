@@ -1,16 +1,8 @@
-import pytest
 import allure
 
 from utilities.allure_helper import attach_screenshot
-from utilities.yaml_reader import YamlReader
 
-
-ui_yaml_data = YamlReader('utilities/test_data/trello/ui_test_case.yaml')
-
-# 要搜尋的看板名稱從 yaml 的 ui_search_cases 讀取
-search_case = ui_yaml_data.get('ui_search_cases')
-# 要進入的看板名稱從 yaml 的 ui_logo_cases 讀取
-logo_case = ui_yaml_data.get('ui_logo_cases')
+# 測試參數（yaml）由同資料夾 conftest.py 的 PARAMS 依測試名稱帶入
 
 
 # ===== 上方導覽列（Top Navigation Bar）：每個頁面最上方都有的區塊 =====
@@ -30,16 +22,12 @@ class TestSearchBar:
     @allure.title("搜尋列搜尋 Trello Board")
     @allure.description("透過 上方搜尋列輸入看板名稱，確認搜尋結果有這個看板，並能點進看板")
     @allure.severity(allure.severity_level.NORMAL)
-    @pytest.mark.parametrize("board_name", [pytest.param(c["board_name"]) for c in search_case])
     def test_search_board(self, logged_in, get_driver, get_components_service, get_board_service, board_name):
-        # 「操作」「檢查」子步驟寫在 Service 的 xxx_and_verify 方法裡
-        with allure.step(f'搜尋看板「{board_name}」'):
-            get_components_service.search_board_and_verify(board_name=board_name)
-            attach_screenshot(get_driver, "screen_shot/search_result.png", "搜尋結果")
+        get_components_service.search_board_and_verify(board_name=board_name)
+        attach_screenshot(get_driver, "screen_shot/search_result.png", "搜尋結果")
 
-        with allure.step('從搜尋結果進入看板'):
-            get_board_service.open_board_from_search_and_verify(board_name=board_name)
-            attach_screenshot(get_driver, "screen_shot/search_board_opened.png", "進入的看板")
+        get_board_service.open_board_from_search_and_verify(board_name=board_name)
+        attach_screenshot(get_driver, "screen_shot/search_board_opened.png", "進入的看板")
 
 
 # ===== Trello 圖示：從看板頁點搜尋列左側的 Trello 圖示，是否能回到首頁 =====
@@ -50,11 +38,8 @@ class TestTrelloLogo:
     @allure.title("點 Trello 圖示回到首頁")
     @allure.description("透過 從看板頁點搜尋列左側的 Trello 圖示，確認會回到首頁")
     @allure.severity(allure.severity_level.NORMAL)
-    @pytest.mark.parametrize("board_name", [pytest.param(c["board_name"]) for c in logo_case])
     def test_click_logo_back_to_home(self, logged_in, get_driver, get_components_service, get_board_service, board_name):
-        with allure.step(f'前置條件：進入看板「{board_name}」'):
-            get_board_service.open_board_from_home_and_verify(board_name=board_name)
+        get_board_service.open_board_from_home_and_verify(board_name=board_name)
 
-        with allure.step('點 Trello 圖示回到首頁'):
-            get_components_service.back_to_home_by_logo_and_verify()
-            attach_screenshot(get_driver, "screen_shot/logo_back_to_home.png", "回到首頁")
+        get_components_service.back_to_home_by_logo_and_verify()
+        attach_screenshot(get_driver, "screen_shot/logo_back_to_home.png", "回到首頁")
