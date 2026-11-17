@@ -150,6 +150,7 @@ def ui_temp_board(logged_in, get_board_service, api_board_service):
         # 打開看板失敗時 yield 之後的 teardown 不會執行，這裡先刪掉看板，避免留下測試資料
         api_board_service.delete_board_and_verify(board_id=board.board_id)
         raise
-    yield board_name
+    # 回傳整個看板 model（board_id、name、url）：卡片測試的 ui_temp_card 要用 board_id 建列表、用 url 重新打開看板
+    yield board
     # ===== teardown =====：用 API 刪除看板（刪除不是要測的內容，所以用 API）
     api_board_service.delete_board_and_verify(board_id=board.board_id)

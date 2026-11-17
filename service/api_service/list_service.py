@@ -49,12 +49,6 @@ class ListService:
         assert list_id not in open_list_ids, f"列表封存後還出現在看板上：{list_id}"
 
 
-    def create_list_and_card_and_verify(self,board_id, list_name, card_name):
-        res = self.operation.create_list(board_id, list_name)
-        list_id = res.json()['id']
-        assert res.status_code == 200
-        assert self.operation.create_card(list_id, card_name).status_code == 200
-
     # ===== 以下是用 API 查詢伺服器資料並驗證的方法 =====
     # 只負責用 API 確認資料真的存進 Trello 伺服器，不管呼叫的是 API 測試還是 UI 測試
 
