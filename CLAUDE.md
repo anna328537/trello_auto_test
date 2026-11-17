@@ -17,7 +17,9 @@ Trello 自動化測試作業：pytest + requests（API）+ Playwright（UI）+ a
 ## 機密資料
 
 - 帳號、密碼、API key、token、登入狀態（storage_state）**不可 commit、不可輸出到畫面**。
-- 機密只放在設定檔（`config/config.ini`）或登入狀態檔（`.auth/`），不寫死在程式碼裡；新增這類檔案時要加進 `.gitignore`。
+- **機密和一般設定分開放**：
+  - 機密只放在機密檔（`config/token.json`，用 `get_token` fixture 讀取）或登入狀態檔（`.auth/`），不寫死在程式碼裡；新增這類檔案時要加進 `.gitignore`。
+  - 一般設定（網址、board_id 等）放 `config/config.ini`，可以 commit；**不可把機密放進 config.ini**。
 - commit 前要確認沒有夾帶 token 或密碼。
 
 ## 分層架構

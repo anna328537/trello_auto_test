@@ -1,8 +1,8 @@
 # 虛擬環境
 .venv/
 
-# API key、token 設定檔
-config/config.ini
+# 機密檔：API key、token、UI 帳號密碼（config/config.ini 只放一般設定，可以 commit）
+config/token.json
 
 # Python 快取
 __pycache__/

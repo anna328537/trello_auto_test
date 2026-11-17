@@ -38,7 +38,7 @@ def auth_state_path():
 
 
 @pytest.fixture(scope="session")
-def logged_in_storage_state(get_browser, get_config, login_url, auth_state_path):
+def logged_in_storage_state(get_browser, get_token, login_url, auth_state_path):
     # ===== 用 Playwright 的 storage_state 讓「登入」只做一次 =====
     # 1. 整次執行（session）一開始，開一個暫時的瀏覽器分頁用 UI 登入一次
     # 2. 登入成功後，把這個分頁的 cookies、localStorage 存成檔案（storage_state）
@@ -46,8 +46,8 @@ def logged_in_storage_state(get_browser, get_config, login_url, auth_state_path)
     # 每次執行 pytest 都重新登入、重新存檔：登入狀態會過期，不重複使用上一次的檔案
     driver = PlaywrightDriver(get_browser, login_url)
     try:
-        LoginService(driver, username=get_config.get('trello_ui', 'username'),
-                     password=get_config.get('trello_ui', 'password')).login()
+        LoginService(driver, username=get_token['trello_ui']['username'],
+                     password=get_token['trello_ui']['password']).login()
         driver.expect_url_in_page(r".*/boards.*")
         # 先關掉「功能介紹」彈窗再存檔：關掉的狀態會一起存進 storage_state，之後每個測試的分頁都不會再跳出來
         ComponentsService(driver).dismiss_feature_spotlight_once()

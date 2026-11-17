@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,15 +14,27 @@ from service.api_service.card_service import CardService as ApiCardService
 
 @pytest.fixture(scope='session')
 def get_config():
+    # 一般設定（網址、board_id 等），可以 commit
     return ConfigReader('config/config.ini')
+
+
+@pytest.fixture(scope='session')
+def get_token():
+    # 機密（API key、token、UI 帳號密碼），放在 config/token.json，已加進 .gitignore，不可 commit
+    # 格式：{"trello": {"api_key": "...", "token": "..."}, "trello_ui": {"username": "...", "password": "..."}}
+    token_path = Path(__file__).resolve().parents[1] / 'config' / 'token.json'
+    if not token_path.exists():
+        raise FileNotFoundError(f'找不到機密檔：{token_path}，請依上方格式自行建立')
+    with open(token_path, encoding='utf-8') as f:
+        return json.load(f)
 
 # 以下 fixture 放在最上層 conftest，api_test 與 ui_test 都能共用
 # （例如 UI 測試用 API 建立看板當 setup）
 @pytest.fixture(scope='session')
-def auth_params(get_config):
+def auth_params(get_token):
     return {
-        'key': get_config.get('trello', 'api_key'),
-        'token': get_config.get('trello', 'token'),
+        'key': get_token['trello']['api_key'],
+        'token': get_token['trello']['token'],
     }
 
 @pytest.fixture(scope='session')
