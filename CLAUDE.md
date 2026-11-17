@@ -111,7 +111,9 @@ Trello 自動化測試作業：pytest + requests（API）+ Playwright（UI）+ a
   - ✅ `build_board_crud_params()`（對應 `api_board_crud_cases`）、`build_card_label_params()`（對應 `ui_card_label_cases`）
   - ❌ `build_crud_params()`（看不出是哪份資料）、`card_params()`（沒有動詞，像變數）、`get_xxx_params()`（跟 Service 的 `get_xxx` 混淆）
 - 讀 yaml、把資料整理成測試參數的程式碼，放在該測試資料夾的 conftest.py（例如 `test_flow/` 的放 `test_flow/conftest.py`、`list/` 的放 `list/conftest.py`），不寫在測試檔裡。
-- 網址等環境設定放在 `config/config.ini`，用 `get_config` 讀取，不寫死在程式碼裡。
+- 網址等環境設定放在 `config/config.ini`，並包成 fixture 提供（fixture 裡用 `get_config` 讀取）；不寫死在程式碼裡，也不在 conftest 最上方寫成常數。
+  - ✅ `def login_url(get_config): return get_config.get('trello_ui', 'login_url')`
+  - ❌ `LOGIN_URL = "https://..."`
 - API 的資料放 `api_test_case.yaml`、key 以 `api_` 開頭；UI 的放 `ui_test_case.yaml`、key 以 `ui_` 開頭。不另外開新的 yaml 檔。
 - 每個 key 上方用註解寫「給哪個測試用、一筆代表什麼」。
 - 測試建立的看板、列表、卡片名稱以 `test_` 開頭，方便辨識和清理。

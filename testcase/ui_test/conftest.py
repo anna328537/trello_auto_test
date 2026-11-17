@@ -18,35 +18,47 @@ def get_browser():
         yield  browser
         browser.close()
 
-LOGIN_URL = "https://id.atlassian.com/login?application=trello--direct-signup&continue=https%3A%2F%2Ftrello.com%2Fauth%2Fatlassian%2Fcallback&anonId=49367dea-9ceb-4c31-b2cb-54e1d792c29d"
-# 登入後會自動導向首頁 /u/使用者/boards
-HOME_URL = "https://trello.com/"
-# 登入狀態（cookies、localStorage）存放的位置；內容等同登入憑證，.auth/ 已加進 .gitignore，不可 commit
-AUTH_STATE_PATH = Path(".auth/storage_state.json")
+# 網址屬於環境設定，放在 config/config.ini 的 [trello_ui]，用 fixture 提供
+@pytest.fixture(scope="session")
+def login_url(get_config):
+    return get_config.get('trello_ui', 'login_url')
 
 
 @pytest.fixture(scope="session")
-def logged_in_storage_state(get_browser, get_config):
+def home_url(get_config):
+    # 登入後會自動導向首頁 /u/使用者/boards
+    return get_config.get('trello_ui', 'home_url')
+
+
+@pytest.fixture(scope="session")
+def auth_state_path():
+    """定義 Playwright storage_state.json 的儲存路徑"""
+    # 登入狀態（cookies、localStorage）存放的位置；內容等同登入憑證，.auth/ 已加進 .gitignore，不可 commit
+    return Path(".auth/storage_state.json")
+
+
+@pytest.fixture(scope="session")
+def logged_in_storage_state(get_browser, get_config, login_url, auth_state_path):
     # ===== 用 Playwright 的 storage_state 讓「登入」只做一次 =====
     # 1. 整次執行（session）一開始，開一個暫時的瀏覽器分頁用 UI 登入一次
     # 2. 登入成功後，把這個分頁的 cookies、localStorage 存成檔案（storage_state）
     # 3. 之後每個測試的 get_driver 開新分頁時套用這個檔案，一打開就是登入狀態，不用每次花 5～10 秒登入
     # 每次執行 pytest 都重新登入、重新存檔：登入狀態會過期，不重複使用上一次的檔案
-    driver = PlaywrightDriver(get_browser, LOGIN_URL)
+    driver = PlaywrightDriver(get_browser, login_url)
     try:
         LoginService(driver, username=get_config.get('trello_ui', 'username'),
                      password=get_config.get('trello_ui', 'password')).login()
         driver.expect_url_in_page(r".*/boards.*")
         # 先關掉「功能介紹」彈窗再存檔：關掉的狀態會一起存進 storage_state，之後每個測試的分頁都不會再跳出來
         ComponentsService(driver).dismiss_feature_spotlight_once()
-        AUTH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        driver.context.storage_state(path=str(AUTH_STATE_PATH))
+        auth_state_path.parent.mkdir(parents=True, exist_ok=True)
+        driver.context.storage_state(path=str(auth_state_path))
     finally:
         # 登入用的暫時分頁存完就關掉，測試不會用到它
         driver.close()
-    yield str(AUTH_STATE_PATH)
+    yield str(auth_state_path)
     # ===== teardown =====：整次執行結束就刪掉登入狀態檔，不讓登入憑證留在電腦上
-    AUTH_STATE_PATH.unlink(missing_ok=True)
+    auth_state_path.unlink(missing_ok=True)
 
 
 # 老師的建議：get_driver 不應該用 session（session 代表整次只能起一個頁面，測試會互相影響），應該用 function
@@ -54,8 +66,8 @@ def logged_in_storage_state(get_browser, get_config):
 #   - 每個測試都有自己全新的分頁，從首頁開始，不會被上一個測試停留的畫面（例如已刪除的看板頁、沒關的卡片視窗）影響
 #   - 測試結束就關掉自己的分頁（driver.close() 關的是這個測試的 browser context）
 @pytest.fixture
-def get_driver(request, get_browser, logged_in_storage_state):
-    driver = PlaywrightDriver(get_browser, HOME_URL, storage_state=logged_in_storage_state)
+def get_driver(request, get_browser, home_url, logged_in_storage_state):
+    driver = PlaywrightDriver(get_browser, home_url, storage_state=logged_in_storage_state)
     # 把 driver 掛在這個測試（request.node）身上，測試失敗時，
     # 最上層 conftest 的 pytest_runtest_makereport 才拿得到 driver 自動截圖
     request.node._driver_for_screenshot = driver
