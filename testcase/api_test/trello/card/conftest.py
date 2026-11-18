@@ -4,26 +4,8 @@ from utilities.yaml_reader import YamlReader
 
 # ===== 測試參數：讀 yaml → build_xxx_params() → 由 pytest_generate_tests 依測試名稱帶入 =====
 api_yaml_data = YamlReader('utilities/test_data/trello/api_test_case.yaml')
-# 測 更新
-# update_case = api_yaml_data.get('api_card_update_cases')
 
-# 測 更新
-# def build_update_params():
-#     # cases = create_case()
-#     return [
-#         pytest.param(c["origin_name"], c["update_name"])
-#         for c in update_case
-#     ]
 
-# 測試完整crud
-# def build_crud_params():
-#
-#     param_list = []
-#     for c in crud_case:
-#         param_list.append(pytest.param(c["create_name"], c["update_name"]))
-#     print(param_list)
-#     return  param_list
-    # 下方是進階簡化寫法
 def build_card_crud_params():
     return [
         pytest.param(c["create_name"], c["update_name"])

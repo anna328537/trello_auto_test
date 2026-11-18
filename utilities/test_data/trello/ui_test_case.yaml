@@ -1,38 +1,11 @@
 
-# ===== case1 與 case4 共用：一次完整流程（新增列表 → 新增卡片 → 新增描述） =====
-# test_login_to_create_card_by_UI（case1，全部用 UI）與 test_login_to_create_card（case4，API 建看板）用：一筆 = 一次完整流程
+# ===== 一次完整流程（新增列表 → 新增卡片 → 新增描述） =====
+# ui_test/test_flow/test_full_flow_new.py 的 TestTrelloE2E（test_create_list_and_card、test_add_card_desc）用：一筆 = 一次完整流程
 ui_full_flow_cases:
   - list_name: test_UI新增列表
     card_name: test_UI新增卡片
     card_desc: 這是 UI 新增的卡片描述
 
-# ===== case2：同一個列表新增多張卡片 =====
-# test_create_multiple_cards 用：一筆 = 一個列表 + 一串卡片（for 迴圈逐張建立）
-#ui_multiple_cards_cases:
-#  - list_name: 大量卡片測試
-#    card_names:
-#      - 卡片1
-#      - 卡片2
-#      - 卡片3
-#      - 卡片4
-#      - 卡片5
-#      - 卡片6
-#      - 卡片7
-
-# ===== case3：一個看板有兩個列表，一個列表 3 張卡片、另一個列表 2 張卡片 =====
-# test_create_lists_with_cards 用：一筆 = 一個看板；lists 裡每個列表各自帶自己的卡片
-# 外層 for 跑列表、內層 for 跑該列表的卡片
-#ui_lists_with_cards_cases:
-#  - lists:
-#      - list_name: 國語作業
-#        card_names:
-#          - 國語第一課
-#          - 國語第二課
-#          - 國語第三課
-#      - list_name: 數學作業
-#        card_names:
-#          - 數學第一章
-#          - 數學第二章
 # ===== search bar：用上方搜尋列搜尋看板 =====
 # ui_test/global_features/test_top_navigation_bar.py 的 test_search_board 用：一筆 = 搜尋一個看板（看板需事先存在，不會由測試建立或刪除）
 ui_search_cases:
@@ -44,7 +17,7 @@ ui_logo_cases:
   - board_name: anna_auto_test
 
 # ===== ui_test/list/test_list_ui.py 的 TestTrelloList.test_list_full_crud_flow：用 UI 走一輪列表 CRUD =====
-# 一筆 = 建立一個列表並改名（看板由 ui_temp_board fixture 用 UI 建立，測完自動刪除）
+# 一筆 = 建立一個列表並改名（看板由 ui_temp_board fixture 用 API 建立，測完自動刪除）
 ui_list_crud_cases:
   - list_name: test_UI CRUD列表
     new_list_name: test_UI CRUD列表_已修改

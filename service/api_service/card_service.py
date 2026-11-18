@@ -16,7 +16,6 @@ class CardService:
         # 因為我在 operation_trello.py 的 create_card 已經轉換好 model 了(model_validate(res.json()))
         # 所以我下方可以直接用.的點到model內的變數 name
         assert card_model.name == card_name
-        # assert res.status_code == 200
         return card_model.card_id
 
     @allure.step('API 把卡片（card_id={card_id}）改名為 {new_name}，檢查回應成功')

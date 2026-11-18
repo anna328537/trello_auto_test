@@ -11,7 +11,7 @@ class YamlReader:
         with open(path,'r',encoding='utf-8') as f:
             # 這邊的f是我定義的 變數名稱 (我叫f是因為開的是檔案)
             self.data = yaml.safe_load(f) or {}
-          #  用 yaml 的 safe_load 這個方法 讀 f 這個檔案；or 代表如果沒有把檔案讀好，就回傳一個空字典{}
+          #  用 yaml 的 safe_load 這個方法 讀 f 這個檔案；or {} 代表 yaml 檔是空的（讀出來是 None）時，改用空字典
           #  我用 self.data 來裝 = 右邊的東西
 
     def get(self, key:str, default=None):

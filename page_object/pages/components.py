@@ -5,7 +5,7 @@ from page_object.core_page.core_page import CorePage
 from page_object.playwright_driver.playwright_driver import PlaywrightDriver
 
 
-# global_features.py：存放「每個頁面都有」的共用區塊與功能
+# 存放「每個頁面都有」的共用區塊與功能
 # 例如不論在哪個頁面，最上方都有搜尋列、最左側都有 side bar，彈窗也可能在任何頁面跳出來
 
 

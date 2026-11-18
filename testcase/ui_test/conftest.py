@@ -108,19 +108,10 @@ def get_card_service(get_driver):
 # 依名稱刪除的 teardown 會把別的測試的看板一起刪掉；所以在時間後面再加 uuid 的前 8 碼，保證不會重複
 # 格式：前綴_年月日時分秒_8碼亂數，例如 test_board_UI_20261111203015_3f9a1c2b
 #   - 保留時間：在 Trello 上看得出是什麼時候建的
-#   - 保留前綴（test_board_、test_board_UI_）：清理殘留看板時可以依前綴找
+#   - 保留前綴（test_board_UI_）：清理殘留看板時可以依前綴找
 def unique_board_name(prefix):
     return f"{prefix}_{time.strftime('%Y%m%d%H%M%S')}_{uuid.uuid4().hex[:8]}"
 
-
-@pytest.fixture
-def create_board(api_board_service):
-    # ===== setup =====：用 API 建立看板，把整個 model 交給測試（需要 url、board_id）
-    board_name = unique_board_name("test_board")
-    board = api_board_service.create_board_and_verify(board_name=board_name)
-    yield board
-    # ===== teardown =====：不論測試成功或失敗，都用 API 刪除看板，避免工作區看板數量爆滿
-    api_board_service.delete_board_and_verify(board_id=board.board_id)
 
 @pytest.fixture(scope="class")
 def ui_board_name(api_board_service):

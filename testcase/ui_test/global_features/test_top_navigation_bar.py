@@ -6,7 +6,7 @@ from utilities.allure_helper import attach_screenshot
 
 
 # ===== 上方導覽列（Top Navigation Bar）：每個頁面最上方都有的區塊 =====
-# 這個檔案放導覽列上各功能的測試，跟 Page 層 global_features.py 的 SearchLocator、HeaderLocator 對應
+# 這個檔案放導覽列上各功能的測試
 # - 每個功能一個 class，彼此獨立：各自準備前置條件（登入、進入看板），不依賴另一個 class 的結果
 #   所以一個失敗不會影響另一個，也可以單獨執行，例如 pytest testcase/ui_test/global_features/test_top_navigation_bar.py::TestTrelloLogo
 # - 兩個 class 跟 ui_test 其他測試一樣標 @allure.feature("Trello UI Test")，再用 @allure.story 分開顯示各自的結果

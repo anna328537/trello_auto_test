@@ -82,8 +82,6 @@ class TrelloOperation(TrelloBoardAPI, TrelloListAPI, TrelloCardAPI):
 
     def create_card(self, list_id, card_name):
         headers = {"Content-Type": "application/json"}
-        # json_body= {"idList": "6aa92904ccda231352ecc899", "name": card_name}
-        # json_body = {"idList": list_id, "name": card_name}
         request_model = TrelloCardRequest(idList=list_id, name=card_name)
 
         res = self.post_create_card(headers=headers, json_body=request_model.model_dump(by_alias=True))

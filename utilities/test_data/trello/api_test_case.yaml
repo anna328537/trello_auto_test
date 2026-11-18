@@ -15,7 +15,6 @@ api_list_crud_cases:
 
 # ===== api_test/trello/card/test_card.py 的 test_card_full_crud_flow：用 API 走一輪卡片 CRUD =====
 # 一筆 = 建立一張卡片（create_name）→ 讀取 → 改名（update_name）→ 刪除（Create、Delete 由 create_card_id fixture 負責）
-# （原本在 card_case.yaml 的 crud_flow_cases）
 api_card_crud_cases:
   - create_name: "test_初始測試卡片 1"
     update_name: "test_修改後的卡片名稱 1"
@@ -26,7 +25,6 @@ api_card_crud_cases:
     desc: "test_完整生命週期測試案例 2"
 
 # ===== 以下兩組目前沒有測試在使用（test_card.py 裡對應的測試已註解），先保留 =====
-# （原本在 card_case.yaml 的 create_card_cases、update_card_cases）
 api_card_create_cases:
   - name: 中文名稱卡片
     new_name: "更新中文名稱卡片"
