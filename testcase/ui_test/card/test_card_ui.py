@@ -69,7 +69,7 @@ class TestCardUI:
         attach_screenshot(get_driver, "screen_shot/card_due_date_added.png", "設定期限後的列表")
 
     # ===== 待辦清單：點開卡片「新增」→「待辦清單」（故意定位失敗） =====
-    # 待辦清單按鈕的定位故意寫錯（見 BoardOperatorPageLocator.card_back_checklist_button），這個測試會失敗
+    # 待辦清單按鈕的定位故意寫錯（見 CardDetailLocator.card_back_checklist_button），這個測試會失敗
     @allure.title('Trello Card 新增待辦清單（故意定位失敗）')
     @allure.description('透過 卡片視窗「新增」→「待辦清單」；定位故意寫錯，用來看 allure 報告怎麼呈現失敗的測試')
     @allure.severity(allure.severity_level.NORMAL)

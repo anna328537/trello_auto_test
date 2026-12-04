@@ -5,7 +5,7 @@ from utilities.allure_helper import attach_screenshot
 
 # ===== 看板（Board）：用 UI 走一輪完整 CRUD =====
 # 目前只跑 Create → Read → Update：Delete、Re-Read 的按鈕沒有 data-testid，
-#   改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardOperatorPageLocator 的說明）
+#   改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardDetailLocator 的說明）
 # 看板名稱由 board_crud_names fixture 產生（原本名稱、改名後名稱都是唯一的）
 #   測試結束後由 fixture 的 teardown 用 API 依兩個名稱找出看板並刪除
 # 這個測試不依賴其他測試，可以單獨執行

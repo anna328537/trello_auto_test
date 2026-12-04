@@ -28,12 +28,21 @@ class SearchLocator:
                            xpath=f'//a[@data-testid="cross-product-search-result"][.//span[@name="{board_name}"]]')
 
 class HeaderLocator:
+    # 上方導覽列的「建立」按鈕（每個頁面都有），不用看板列表頁的「建立新看板」方塊（只有在看板列表頁才有）
+    header_create_menu_button = CoreLocator(name='header_create', xpath='//*[@data-testid="header-create-menu-button"]')
     # 搜尋列左側的 Trello 圖示，點擊後回到首頁
     # 沒有 data-testid，aria-label 又會隨介面語言改變（簡體「返回主页」），所以用不受語言影響的 href="/" 定位
     # 限定在上方導覽列（authenticated-header）裡，避免抓到頁面其他連到 "/" 的連結
     trello_logo = CoreLocator(name='trello_logo', xpath='//*[@data-testid="authenticated-header"]//a[@href="/"]')
     # 首頁才有的左側欄，用來確認真的回到首頁
     home_left_sidebar = CoreLocator(name='home_left_sidebar', xpath='//*[@data-testid="home-left-sidebar"]')
+
+class CreateBoardPopoverLocator:
+    # 點上方「建立」後跳出的選單 → 「建立看板」→ 建立看板的表單（任何頁面都能打開，所以放在這裡）
+    # 只負責選項、填欄位、送出；送出後進入新看板，看板內頁的操作交給 BoardDetailOperator（由 Service 串接）
+    create_board_button = CoreLocator(name='create_board', xpath='//*[@data-testid="create-board-button"]')
+    input_board_name = CoreLocator(name='board_name', xpath='//*[@data-testid="create-board-title-input"]')
+    create_board_submit_button = CoreLocator(name='create_board_submit', xpath='//*[@data-testid="create-board-submit-button"]')
 
 # ===== 預留的共用區塊，之後要用時再填入正確的定位（xpath 先留空） =====
 class SidebarLocator:
@@ -100,6 +109,9 @@ class SearchOperator(CorePage[PlaywrightDriver]):
 
 # ===== 上方導覽列 =====
 class HeaderOperator(CorePage[PlaywrightDriver]):
+    def click_header_create_button(self):
+        self._driver.find_element(HeaderLocator.header_create_menu_button).click()
+
     def click_trello_logo(self):
         self._driver.find_element(HeaderLocator.trello_logo).click()
 
@@ -111,6 +123,17 @@ class HeaderOperator(CorePage[PlaywrightDriver]):
             return True
         except Exception:
             return False
+
+# ===== 建立看板表單 =====
+class CreateBoardPopoverOperator(CorePage[PlaywrightDriver]):
+    def click_create_board_button(self):
+        self._driver.find_element(CreateBoardPopoverLocator.create_board_button).click()
+
+    def input_board_name(self, board_name):
+        self._driver.find_element(CreateBoardPopoverLocator.input_board_name).fill(board_name)
+
+    def click_create_board_submit_button(self):
+        self._driver.find_element(CreateBoardPopoverLocator.create_board_submit_button).click()
 
 # ===== 預留的共用區塊 =====
 class SidebarOperator(CorePage[PlaywrightDriver]):

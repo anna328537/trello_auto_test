@@ -50,6 +50,8 @@ Trello 自動化測試作業：pytest + requests（API）+ Playwright（UI）+ a
 | testcase | 只呼叫 Service | 不直接呼叫 Operator |
 
 - Locator 優先用 `data-testid`。沒有 `data-testid`、只能用相對位置定位的，容易壞，先註解起來。
+- page 之間不互相呼叫：每個 page（`*_operator_page.py`）只操作自己畫面上的元素，不 import、不呼叫其他 page 的 Locator / Operator。
+- 跨畫面的流程（例如建看板 → 進看板 → 建列表 → 點開卡片）由 Service 依序呼叫各 page 的 Operator 串接。
 
 ### 共用工具（utilities/）
 - `config_reader.py`：讀 config.ini（`get_config` fixture 使用）
