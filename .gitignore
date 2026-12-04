@@ -18,3 +18,6 @@ allure-report/
 
 # Playwright 登入狀態（storage_state），等同登入憑證
 .auth/
+
+# 測試截圖：每次跑測試都會更新，結果看 allure 報告（報告裡已附截圖）
+screen_shot/
