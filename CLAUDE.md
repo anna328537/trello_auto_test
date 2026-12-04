@@ -51,6 +51,12 @@ Trello 自動化測試作業：pytest + requests（API）+ Playwright（UI）+ a
 
 - Locator 優先用 `data-testid`。沒有 `data-testid`、只能用相對位置定位的，容易壞，先註解起來。
 
+### 共用工具（utilities/）
+- `config_reader.py`：讀 config.ini（`get_config` fixture 使用）
+- `yaml_reader.py`：讀測試資料 yaml（conftest 的 `build_xxx_params()` 使用）
+- `allure_helper.py`：`attach_screenshot`，測試裡需要留存畫面時使用
+- 需要讀設定、讀 yaml、截圖時用這幾個，不另外重寫一份。
+
 ## Service 規則
 
 框架規範：「以業務動詞命名，`create_card_and_verify`、`full_crud_flow` 而不是 `post_create_card`」、「返回業務關心的值，例如 `card_id`，而不是整個 response」。實際寫法：
