@@ -1,7 +1,7 @@
 import allure
 
 from common.logger import logger
-from page_object.pages.board.board_detail_operator_page import BoardDetailOperator, BoardDetailLocator
+from page_object.pages.board.board_detail_operator_page import BoardDetailOperator
 from page_object.pages.board.card_detail_operator_page import CardDetailOperator
 from service.ui_service.components_service import ComponentsService
 
@@ -37,8 +37,7 @@ class CardService(ComponentsService):
             try:
                 # 連續新增卡片時，送出後輸入框會保持打開、外層「新增卡片」按鈕會被隱藏
                 # 所以跟新增列表一樣：輸入框沒開才去點外層按鈕
-                field = self.driver.find_element(BoardDetailLocator.input_card_name_in_list(list_name), wait_until_element=False)
-                if not field.is_visible():
+                if not self.board_detail_operator.is_card_composer_open_in_list(list_name):
                     # 外層：指定列表底下的「新增卡片」
                     self.board_detail_operator.add_new_card_title_in_list(list_name)
                 # 輸入框若被收掉，5 秒內就會判定失敗、進入重試，不用等預設的 15 秒

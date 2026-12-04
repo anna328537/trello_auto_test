@@ -1,6 +1,6 @@
 import allure
 
-from page_object.pages.board.board_detail_operator_page import BoardDetailOperator, BoardDetailLocator
+from page_object.pages.board.board_detail_operator_page import BoardDetailOperator
 from service.ui_service.components_service import ComponentsService
 
 
@@ -15,8 +15,7 @@ class ListService(ComponentsService):
     @allure.step('UI 建立列表 {list_name}')
     def create_list_and_verify(self, list_name="待辦事項2"):
         # 點「新增列表」→ 輸入「{list_name}」→「新增列表」，等列表存到伺服器
-        field = self.driver.find_element(BoardDetailLocator.input_list_name, wait_until_element=False)
-        if not field.is_visible():
+        if not self.board_detail_operator.is_list_composer_open():
             self.board_detail_operator.click_add_list_button()
         self.board_detail_operator.input_list_name(list_name)
         self.board_detail_operator.click_create_new_list_button()

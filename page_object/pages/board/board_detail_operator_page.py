@@ -198,6 +198,16 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
         # 指定列表裡是否有這張卡片，而且已換成正式 ID（已存到伺服器）
         return self._driver.find_element(BoardDetailLocator.saved_card(list_name, card_name), wait_until_element=False).is_visible()
 
+    def is_list_composer_open(self):
+        # 「新增列表」輸入框是否已經打開（不等待，直接看現在的狀態）
+        # 新看板載入完、或剛建完一個列表時，輸入框會自動打開 / 保持打開，這時不用再點「新增列表」
+        return self._driver.find_element(BoardDetailLocator.input_list_name, wait_until_element=False).is_visible()
+
+    def is_card_composer_open_in_list(self, list_name):
+        # 指定列表的「新增卡片」輸入框是否已經打開（不等待，直接看現在的狀態）
+        # 連續新增卡片時，送出後輸入框會保持打開、外層「新增卡片」按鈕會被隱藏，這時不用再點外層按鈕
+        return self._driver.find_element(BoardDetailLocator.input_card_name_in_list(list_name), wait_until_element=False).is_visible()
+
     def add_new_card_title_in_list(self, list_name):
         self._driver.find_element(BoardDetailLocator.add_new_card_button_title_in_list(list_name)).click()
 
