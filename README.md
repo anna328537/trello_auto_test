@@ -1,5 +1,7 @@
 # Trello 自動化測試專案
 
+[![API Tests](https://github.com/anna328537/trello_auto_test/actions/workflows/api-tests.yml/badge.svg?branch=main)](https://github.com/anna328537/trello_auto_test/actions/workflows/api-tests.yml)
+
 以 **Trello** 為測試對象，同時涵蓋 **API 測試**與 **UI 測試**的自動化測試專案。
 採用分層架構設計，測試資料與程式分離，並以 Allure 產生測試報告。
 
