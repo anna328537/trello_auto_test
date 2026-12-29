@@ -98,6 +98,12 @@ class BoardDetailLocator:
 
 class BoardDetailOperator(CorePage[PlaywrightDriver]):
     # ===== 看板 =====
+    def open_board_page(self, board_url):
+        self._driver.goto(board_url)
+
+    def reload_board_page(self):
+        self._driver.refresh()
+
     def wait_board_page_url(self):
         # 進入看板後網址會變成 /b/...，等網址變了才算進到看板內頁
         self._driver.expect_url_in_page(r".*/b/.*")

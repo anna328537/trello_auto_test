@@ -92,8 +92,8 @@ def get_components_service(get_driver):
 
 # 看板、列表、卡片各自一個 Service，測試要用哪個就在參數寫哪個 fixture
 @pytest.fixture
-def get_board_service(get_driver):
-    return BoardService(get_driver)
+def get_board_service(get_driver, home_url):
+    return BoardService(get_driver, home_url)
 
 @pytest.fixture
 def get_list_service(get_driver):
