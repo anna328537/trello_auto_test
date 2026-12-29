@@ -35,7 +35,7 @@ class BoardService:
 
     @allure.step('API 刪除看板（board_id={board_id}），再查一次確認回 404')
     def delete_board_and_verify(self, board_id):
-        assert self.operation.delete_board(board_id=board_id).status_code == 200
+        assert self.operation.delete_board(board_id=board_id) == 200
         # 刪除後再查一次，應該要找不到（404）
         assert self.operation.get_board_status_code(board_id=board_id) == 404
 

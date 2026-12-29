@@ -24,7 +24,6 @@ class TrelloListArchiveRequest(BaseModel):
 
 
 class TrelloListRequest(BaseModel):
-    list_id: StrictStr = Field(...,alias='id')
+    # 建立列表時只送名稱和所屬看板；id 是建立後 Trello 才回傳的，所以不放在 Request
     name: StrictStr = Field(...,alias='name')
-    board_id:StrictStr = Field(...,alias='idBoard')
-    closed:StrictBool = Field(False,alias='closed')
+    board_id: StrictStr = Field(...,alias='idBoard')

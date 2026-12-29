@@ -1,6 +1,5 @@
 import allure
 from api_object.operation.operation_trello import TrelloOperation
-from api_object.model.trello_list_respond import TrelloListResponse
 
 
 
@@ -10,9 +9,7 @@ class ListService:
 
     @allure.step('API 在看板建立列表 {list_name}，檢查名稱、所屬看板一致')
     def create_list_and_verify(self, board_id, list_name):
-        res = self.operation.create_list(board_id=board_id, list_name=list_name)
-        assert res.status_code == 200
-        list_model = TrelloListResponse.model_validate(res.json())
+        list_model = self.operation.create_list(board_id=board_id, list_name=list_name)
         # 確認列表名稱正確、而且建在指定的看板上
         assert list_model.name == list_name
         assert list_model.board_id == board_id
@@ -45,7 +42,7 @@ class ListService:
         # 2. 再讀一次，確認伺服器上的列表已經是封存狀態
         assert self.operation.get_list(list_id=list_id).closed is True
         # 3. 看板上的列表（預設只回傳未封存的）裡已經找不到它
-        open_list_ids = [l["id"] for l in self.operation.get_lists_on_a_board(board_id=board_id).json()]
+        open_list_ids = [l.list_id for l in self.operation.get_lists_on_a_board(board_id=board_id)]
         assert list_id not in open_list_ids, f"列表封存後還出現在看板上：{list_id}"
 
 
@@ -55,8 +52,8 @@ class ListService:
     @allure.step('API 找出列表 {list_name} 的 list_id')
     def get_list_id_and_verify(self, board_id, list_name):
         # 用列表名稱找出 list_id（CardService 檢查卡片時也會用到，所以不加底線、讓外部可以呼叫）
-        lists = self.operation.get_lists_on_a_board(board_id=board_id).json()
-        list_ids = [l["id"] for l in lists if l["name"] == list_name]
+        lists = self.operation.get_lists_on_a_board(board_id=board_id)
+        list_ids = [l.list_id for l in lists if l.name == list_name]
         assert list_ids, f"看板上找不到列表：{list_name}"
         return list_ids[0]
 

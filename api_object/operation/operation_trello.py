@@ -4,8 +4,8 @@ from api_object.api.api_trello_board import TrelloBoardAPI
 from api_object.api.api_trello_list import TrelloListAPI
 from api_object.api.api_trello_card import TrelloCardAPI
 from api_object.model.trello_board_respond import TrelloBoardRequest, TrelloBoardResponse, TrelloBoardUpdateRequest
-from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse
-from api_object.model.trello_list_respond import TrelloListResponse, TrelloListUpdateRequest, TrelloListArchiveRequest
+from api_object.model.trello_card_respond import TrelloCardRequest, TrelloCardResponse, TrelloCardUpdateRequest
+from api_object.model.trello_list_respond import TrelloListRequest, TrelloListResponse, TrelloListUpdateRequest, TrelloListArchiveRequest
 
 
 # Path 層依資源分成 board、list、card 三個檔，Operation 同時繼承三個，就能呼叫全部的 Path 方法
@@ -40,9 +40,10 @@ class TrelloOperation(TrelloBoardAPI, TrelloListAPI, TrelloCardAPI):
                                     board_id=board_id)
         return TrelloBoardResponse.model_validate(res.json())
 
-    def delete_board(self, board_id):
+    def delete_board(self, board_id) -> int:
+        # 刪除後的回應不是看板資料，沒辦法轉成 model，所以只回傳 status code
         headers = {"Content-Type": "application/json"}
-        return self.del_delete_board(headers=headers, board_id=board_id)
+        return self.del_delete_board(headers=headers, board_id=board_id).status_code
 
     def get_my_boards(self):
         headers = {"Content-Type": "application/json"}
@@ -51,14 +52,17 @@ class TrelloOperation(TrelloBoardAPI, TrelloListAPI, TrelloCardAPI):
         respond = self.get_read_my_boards(headers=headers)
         return adapter.validate_python(respond.json())
 
-    def get_lists_on_a_board(self, board_id):
+    def get_lists_on_a_board(self, board_id) -> list[TrelloListResponse]:
         headers = {"Content-Type": "application/json"}
-        return self.get_read_lists_on_a_board(headers=headers, board_id=board_id)
+        adapter = TypeAdapter(list[TrelloListResponse])
+        res = self.get_read_lists_on_a_board(headers=headers, board_id=board_id)
+        return adapter.validate_python(res.json())
 
-    def create_list(self, board_id, list_name):
+    def create_list(self, board_id, list_name) -> TrelloListResponse:
         headers = {"Content-Type": "application/json"}
-        json_body = {"idBoard": board_id,'name':list_name}
-        return self.post_create_list(headers=headers, json_body=json_body)
+        request_model = TrelloListRequest(idBoard=board_id, name=list_name)
+        res = self.post_create_list(headers=headers, json_body=request_model.model_dump(by_alias=True))
+        return TrelloListResponse.model_validate(res.json())
 
     def get_list(self, list_id) -> TrelloListResponse:
         # 封存後的列表一樣讀得到（closed 會是 True），所以可以直接轉成 model
@@ -89,18 +93,26 @@ class TrelloOperation(TrelloBoardAPI, TrelloListAPI, TrelloCardAPI):
     #   Operation — 層是「怎麼組 payload、!!回什麼!!」
     #   所以!!!我在這裡把 respond 的 json 資料轉換成 trello_card_respond.py 檔案內用 pydantic 統一定義好的 資料模組(model)
 
-    def update_card(self, card_name, card_id):
+    def update_card(self, card_name, card_id) -> TrelloCardResponse:
         headers = {"Content-Type": "application/json"}
-        json_body = { "name":  card_name}
-        return self.put_update_card(headers=headers, json_body=json_body, card_id=card_id)
+        request_model = TrelloCardUpdateRequest(name=card_name)
+        res = self.put_update_card(headers=headers, json_body=request_model.model_dump(by_alias=True), card_id=card_id)
+        return TrelloCardResponse.model_validate(res.json())
 
-    def get_card(self, card_id):
+    def get_card(self, card_id) -> TrelloCardResponse:
         headers = {"Content-Type": "application/json"}
-        return  self.get_read_card(headers=headers, card_id = card_id)
+        res = self.get_read_card(headers=headers, card_id=card_id)
+        return TrelloCardResponse.model_validate(res.json())
 
-    def delete_card(self, card_id):
+    def get_card_status_code(self, card_id) -> int:
+        # 給「刪除後再查一次卡片」用：卡片不存在時的回應沒辦法轉成 model，所以只回傳 status code（跟 get_board_status_code 一樣）
         headers = {"Content-Type": "application/json"}
-        return self.del_delete_card(headers=headers, card_id= card_id)
+        return self.get_read_card(headers=headers, card_id=card_id).status_code
+
+    def delete_card(self, card_id) -> int:
+        # 刪除後的回應不是卡片資料，沒辦法轉成 model，所以只回傳 status code
+        headers = {"Content-Type": "application/json"}
+        return self.del_delete_card(headers=headers, card_id=card_id).status_code
 
     def get_card_on_a_list(self,list_id):
         headers = {"Content-Type": "application/json"}

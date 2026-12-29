@@ -18,19 +18,21 @@ class CardService:
         assert card_model.name == card_name
         return card_model.card_id
 
-    @allure.step('API 把卡片（card_id={card_id}）改名為 {new_name}，檢查回應成功')
+    @allure.step('API 把卡片（card_id={card_id}）改名為 {new_name}，檢查名稱一致')
     def update_card_and_verify(self, new_name, card_id):
-        assert self.operation.update_card(card_name=new_name, card_id=card_id).status_code == 200
+        card_model = self.operation.update_card(card_name=new_name, card_id=card_id)
+        assert card_model.name == new_name
 
-    @allure.step('API 讀取卡片（card_id={card_id}），檢查回應成功')
+    @allure.step('API 讀取卡片（card_id={card_id}），檢查讀到的是同一張')
     def get_card_and_verify(self, card_id):
-        assert self.operation.get_card(card_id=card_id).status_code == 200
+        card_model = self.operation.get_card(card_id=card_id)
+        assert card_model.card_id == card_id
 
-    @allure.step('API 刪除卡片（card_id={card_id}），檢查回應成功')
+    @allure.step('API 刪除卡片（card_id={card_id}），再查一次確認回 404')
     def delete_card_and_verify(self, card_id):
-        assert self.operation.delete_card(card_id=card_id).status_code == 200
-        print(self.operation.get_card(card_id=card_id).status_code)
-        # 實際上我有刪成功，但她還是會給我200
+        assert self.operation.delete_card(card_id=card_id) == 200
+        # 刪除後再查一次，應該要找不到（404）
+        assert self.operation.get_card_status_code(card_id=card_id) == 404
 
     @allure.step('API 清理：刪除列表裡之前殘留、名稱以 test_ 開頭的卡片')
     def cleanup_all_test_cards(self, list_id):
@@ -59,5 +61,5 @@ class CardService:
         list_id = self.list_service.get_list_id_and_verify(board_id=board_id, list_name=list_name)
         card_ids = [c.card_id for c in self.operation.get_card_on_a_list(list_id=list_id) if c.name == card_name]
         assert card_ids, f"列表 {list_name} 裡找不到卡片：{card_name}"
-        actual_desc = self.operation.get_card(card_id=card_ids[0]).json()["desc"]
+        actual_desc = self.operation.get_card(card_id=card_ids[0]).desc
         assert actual_desc == card_desc, f"卡片 {card_name} 的描述不符：預期 {card_desc}，實際 {actual_desc}"

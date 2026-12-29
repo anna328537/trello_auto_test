@@ -37,3 +37,7 @@ class TrelloCardRequest(BaseModel):
     name: StrictStr = Field("",alias='name')
     # url: Optional[StrictStr] = Field("",alias='url')
 
+
+class TrelloCardUpdateRequest(BaseModel):
+    # 修改卡片名稱時只送 name
+    name: StrictStr = Field(...,alias='name')
