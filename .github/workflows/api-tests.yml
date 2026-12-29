@@ -1,0 +1,72 @@
+# 每次 push 就自動跑 Trello API 測試，並產生 Allure 報告
+name: API Tests
+
+on:
+  push:
+  workflow_dispatch:   # 讓 Actions 頁面出現「Run workflow」按鈕，可以手動執行
+
+# 只給讀取程式碼的權限
+permissions:
+  contents: read
+
+# 測試共用同一個 Trello 帳號，所以一次只跑一個，避免互相刪到資料
+concurrency:
+  group: trello-api-tests
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 下載程式碼
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 安裝 Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      - name: 用 Secrets 產生 token.json
+        env:
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+        run: |
+          if [ -z "$TRELLO_API_KEY" ] || [ -z "$TRELLO_TOKEN" ]; then
+            echo "::error::還沒設定 Secrets：TRELLO_API_KEY、TRELLO_TOKEN"
+            exit 1
+          fi
+          jq -n '{trello: {api_key: (env.TRELLO_API_KEY | gsub("\\s"; "")), token: (env.TRELLO_TOKEN | gsub("\\s"; ""))}}' > config/token.json
+
+      - name: 執行 API 測試
+        id: tests
+        run: pytest testcase/api_test
+
+      # 測試失敗時也要有報告，所以下面用 !cancelled()；但只有測試真的跑過才做
+      - name: 遮蔽報告裡的金鑰
+        id: mask
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        env:
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+        run: python .github/scripts/mask_report.py allure-results
+
+      # 遮蔽沒成功，就不產生也不上傳報告
+      - name: 產生 Allure 報告
+        id: report
+        if: ${{ !cancelled() && steps.mask.outcome == 'success' }}
+        run: npx --yes allure-commandline@2.46.2 generate allure-results -o allure-report --clean --single-file
+
+      - name: 上傳報告
+        if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 14
