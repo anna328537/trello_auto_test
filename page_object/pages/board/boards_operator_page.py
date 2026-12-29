@@ -18,6 +18,9 @@ class BoardsLocator:
 
 
 class BoardsOperator(CorePage[PlaywrightDriver]):
+    def open_home_page(self, home_url):
+        self._driver.goto(home_url)
+
     def wait_boards_page_url(self):
         # 首頁網址是 /u/使用者/boards，等網址變了才算到了首頁
         self._driver.expect_url_in_page(r".*/u/.*/boards.*")

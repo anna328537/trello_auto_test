@@ -8,9 +8,10 @@ from service.ui_service.components_service import ComponentsService
 # 看板相關的 UI 操作
 # 命名規則：動作_對象_..._and_verify（見 ComponentsService 上方說明）
 class BoardService(ComponentsService):
-    def __init__(self, driver):
+    def __init__(self, driver, home_url):
         super().__init__(driver)
-        self.driver = driver
+        # 首頁網址（config.ini 的 home_url），由 get_board_service fixture 傳進來
+        self.home_url = home_url
         # 看板總覽頁（self.boards_operator）、上方導覽列（self.header_operator）已在 ComponentsService 建立
         self.create_board_popover_operator = CreateBoardPopoverOperator(driver)
         self.board_detail_operator = BoardDetailOperator(driver)
@@ -45,7 +46,7 @@ class BoardService(ComponentsService):
         # 直接用網址打開看板：給「用 API 建好看板」的前置條件用（API 回傳的 model 裡有看板網址）
         # 不經過首頁、不點看板方塊，比較快；要測「從首頁點進看板」請用 open_board_from_home_and_verify
         # 用網址直接打開看板「{board_name}」
-        self.driver.goto(board_url)
+        self.board_detail_operator.open_board_page(board_url)
         # 檢查目前在這個看板頁（上方顯示的看板名稱一致）
         self._verify_board_opened(board_name)
 
@@ -102,8 +103,8 @@ class BoardService(ComponentsService):
     #     assert not self.boards_operator.is_board_tile_visible(board_name), f"首頁上還找得到已刪除的看板：{board_name}"
 
     def _go_to_home(self):
-        # 前往 trello.com，登入狀態下會自動導向首頁 /u/使用者/boards
-        self.driver.goto("https://trello.com/")
+        # 打開首頁網址，登入狀態下會自動導向 /u/使用者/boards
+        self.boards_operator.open_home_page(self.home_url)
         self.boards_operator.wait_boards_page_url()
 
     def _verify_board_opened(self, board_name):

@@ -12,7 +12,6 @@ from page_object.pages.components import ComponentsOperator, SearchOperator, Hea
 #   - 只給內部用的檢查方法用底線開頭（例如 _verify_home_page），testcase 不直接呼叫
 class ComponentsService:
     def __init__(self, driver):
-        self.driver = driver
         self.operator = ComponentsOperator(driver)
         # 最上方的搜尋列（每個頁面都有）
         self.search_operator = SearchOperator(driver)

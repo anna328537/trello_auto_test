@@ -11,7 +11,6 @@ from service.ui_service.components_service import ComponentsService
 class CardService(ComponentsService):
     def __init__(self, driver):
         super().__init__(driver)
-        self.driver = driver
         # 看板內頁：列表上的卡片（新增、點開、等卡片存好 / 消失）
         self.board_detail_operator = BoardDetailOperator(driver)
         # 卡片詳情視窗：點開卡片後的操作（標題、描述、標籤、日期、刪除、關閉）
@@ -105,7 +104,7 @@ class CardService(ComponentsService):
         # 跟 delete_card_and_verify 的檢查不同：重新整理會重新向伺服器讀取看板資料，
         # 可以確認卡片是真的從伺服器刪掉，而不只是畫面上暫時不見
         # 重新整理看板頁，等列表重新載入
-        self.driver.refresh()
+        self.board_detail_operator.reload_board_page()
         self.board_detail_operator.wait_board_page_url()
         self.board_detail_operator.wait_list_saved(list_name)
         # 檢查列表「{list_name}」裡找不到 Card「{card_name}」

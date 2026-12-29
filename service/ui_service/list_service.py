@@ -9,7 +9,6 @@ from service.ui_service.components_service import ComponentsService
 class ListService(ComponentsService):
     def __init__(self, driver):
         super().__init__(driver)
-        self.driver = driver
         self.board_detail_operator = BoardDetailOperator(driver)
 
     @allure.step('UI 建立列表 {list_name}')
