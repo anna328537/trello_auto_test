@@ -22,10 +22,8 @@ class SearchLocator:
 
     # 搜尋結果下拉選單裡的看板：每個結果是一個 <a>，裡面的 <span name="看板名稱"> 就是看板名稱
     # 用 name 屬性比對（使用者自訂的資料，不受介面語言影響）
-    @staticmethod
-    def search_result(board_name: str) -> CoreLocator:
-        return CoreLocator(name=f'search_result({board_name})',
-                           xpath=f'//a[@data-testid="cross-product-search-result"][.//span[@name="{board_name}"]]')
+    # {board_name} 是預留的位置，使用時用 dump(board_name=...) 帶入看板名稱
+    search_result = CoreLocator(name='search_result({board_name})', xpath='//a[@data-testid="cross-product-search-result"][.//span[@name="{board_name}"]]')
 
 class HeaderLocator:
     # 上方導覽列的「建立」按鈕（每個頁面都有），不用看板列表頁的「建立新看板」方塊（只有在看板列表頁才有）
@@ -99,13 +97,13 @@ class SearchOperator(CorePage[PlaywrightDriver]):
         # 搜尋結果是打完字後才非同步載入的，所以要等它出現（find_element 預設會等元素 visible）
         # 等不到（逾時）就代表搜尋結果裡沒有這個看板，回傳 False；判斷結果交給 Service 層 assert
         try:
-            self._driver.find_element(SearchLocator.search_result(board_name))
+            self._driver.find_element(SearchLocator.search_result.dump(board_name=board_name))
             return True
         except Exception:
             return False
 
     def click_search_result(self, board_name):
-        self._driver.find_element(SearchLocator.search_result(board_name)).click()
+        self._driver.find_element(SearchLocator.search_result.dump(board_name=board_name)).click()
 
 # ===== 上方導覽列 =====
 class HeaderOperator(CorePage[PlaywrightDriver]):

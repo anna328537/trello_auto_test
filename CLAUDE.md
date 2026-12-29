@@ -44,11 +44,14 @@ Trello 自動化測試作業：pytest + requests（API）+ Playwright（UI）+ a
 
 | 層 | 負責 | 不負責 |
 |---|---|---|
-| Locator | 記住元素在哪（`CoreLocator`）；會隨名稱變動的元素用 `@staticmethod` 帶參數回傳 | 不點擊、不輸入 |
+| Locator | 記住元素在哪，每個元素直接用 `CoreLocator(...)` 定義，不寫成函式；會隨名稱變動的，在 xpath 用 `{card_name}` 預留位置，Operator 使用時用 `dump(card_name=...)` 帶入 | 不點擊、不輸入 |
 | Operator | 對「單一元素」做「一個動作」：點擊、輸入、等待、讀文字；給驗證用的 `is_xxx` 回傳 True / False | 不串流程、**不寫 assert** |
 | Service | 把多個 Operator 動作串成一個業務動作、用 assert 驗證 | 不寫 xpath |
 | testcase | 只呼叫 Service | 不直接呼叫 Operator |
 
+- Locator 寫法：
+  - ✅ `card = CoreLocator(name='{card_name}', xpath='//*[... "{card_name}"]')`
+  - ❌ `@staticmethod def card(card_name): return CoreLocator(...)`
 - Locator 優先用 `data-testid`。沒有 `data-testid`、只能用相對位置定位的，容易壞，先註解起來。
 - page 之間不互相呼叫：每個 page（`*_operator_page.py`）只操作自己畫面上的元素，不 import、不呼叫其他 page 的 Locator / Operator。
 - 跨畫面的流程（例如建看板 → 進看板 → 建列表 → 點開卡片）由 Service 依序呼叫各 page 的 Operator 串接。

@@ -8,13 +8,11 @@ from page_object.playwright_driver.playwright_driver import PlaywrightDriver
 # 看板內頁（網址 /b/...）：看板名稱、列表、列表上的卡片
 # 只操作本頁的元素：點開卡片之後的卡片詳情視窗交給 CardDetailOperator（由 Service 串接）
 # 針對特定列表的操作，參數都帶 list_name，用列表名稱限定在哪一個列表裡
+# 會隨名稱變動的元素：xpath 裡用 {list_name}、{card_name} 預留位置，Operator 使用時用 dump(list_name=...) 帶入
 class BoardDetailLocator:
     # ===== 看板名稱 =====
     # 看板載入完成後，上方會顯示看板名稱
-    @staticmethod
-    def board_name_display(board_name: str) -> CoreLocator:
-        return CoreLocator(name=f'board_name_display({board_name})',
-                           xpath=f'//*[@data-testid="board-name-display" and normalize-space(.)="{board_name}"]')
+    board_name_display = CoreLocator(name='board_name_display({board_name})', xpath='//*[@data-testid="board-name-display" and normalize-space(.)="{board_name}"]')
 
     # 上方顯示的看板名稱（不限定名稱，用來讀取文字做檢查）
     board_name_header = CoreLocator(name='board_name_header', xpath='//*[@data-testid="board-name-display"]')
@@ -55,57 +53,34 @@ class BoardDetailLocator:
 
     # 看板上每個列表都有自己的「新增卡片」按鈕，所以要用列表名稱限定在哪一個列表裡
     # 列表標題的 textarea aria-label 就是列表名稱（使用者自訂的資料，不受介面語言影響）
-    @staticmethod
-    def _list_scope(list_name: str) -> str:
-        return f'//*[@data-testid="list"][.//*[@data-testid="list-name-textarea" and @aria-label="{list_name}"]]'
+    # in_list：名稱是 {list_name} 的那個列表，下面的定位接在它後面，就只會在這個列表裡找
+    in_list = '//*[@data-testid="list"][.//*[@data-testid="list-name-textarea" and @aria-label="{list_name}"]]'
 
     # 已經存到伺服器的列表：data-list-id 不是暫時的 Optimistic_ 開頭
-    @staticmethod
-    def saved_list(list_name: str) -> CoreLocator:
-        return CoreLocator(name=f'saved_list({list_name})',
-                           xpath='//*[@data-testid="list-wrapper"][not(starts-with(@data-list-id, "Optimistic_"))]'
-                                 f'[.//*[@data-testid="list-name-textarea" and @aria-label="{list_name}"]]')
+    saved_list = CoreLocator(name='saved_list({list_name})',
+                             xpath='//*[@data-testid="list-wrapper"][not(starts-with(@data-list-id, "Optimistic_"))]'
+                                   '[.//*[@data-testid="list-name-textarea" and @aria-label="{list_name}"]]')
 
     # 已經存到伺服器的卡片：data-card-id 不是暫時的 Optimistic_ 開頭
-    @staticmethod
-    def saved_card(list_name: str, card_name: str) -> CoreLocator:
-        return CoreLocator(name=f'saved_card({card_name})',
-                           xpath=BoardDetailLocator._list_scope(list_name)
-                                 + '//*[@data-testid="trello-card"][not(starts-with(@data-card-id, "Optimistic_"))]'
-                                 f'[.//*[@data-testid="card-name" and normalize-space(.)="{card_name}"]]')
+    saved_card = CoreLocator(name='saved_card({card_name})',
+                             xpath=in_list + '//*[@data-testid="trello-card"][not(starts-with(@data-card-id, "Optimistic_"))]'
+                                             '[.//*[@data-testid="card-name" and normalize-space(.)="{card_name}"]]')
 
-    @staticmethod
-    def add_new_card_button_title_in_list(list_name: str) -> CoreLocator:
-        return CoreLocator(name=f'add_card_title({list_name})',
-                           xpath=BoardDetailLocator._list_scope(list_name) + '//*[@data-testid="list-add-card-button"]')
+    add_new_card_button_title_in_list = CoreLocator(name='add_card_title({list_name})', xpath=in_list + '//*[@data-testid="list-add-card-button"]')
 
-    @staticmethod
-    def input_card_name_in_list(list_name: str) -> CoreLocator:
-        return CoreLocator(name=f'card_name({list_name})',
-                           xpath=BoardDetailLocator._list_scope(list_name) + '//*[@data-testid="list-card-composer-textarea"]')
+    input_card_name_in_list = CoreLocator(name='card_name({list_name})', xpath=in_list + '//*[@data-testid="list-card-composer-textarea"]')
 
-    @staticmethod
-    def add_new_card_button_in_list(list_name: str) -> CoreLocator:
-        return CoreLocator(name=f'add_card({list_name})',
-                           xpath=BoardDetailLocator._list_scope(list_name) + '//*[@data-testid="list-card-composer-add-card-button"]')
+    add_new_card_button_in_list = CoreLocator(name='add_card({list_name})', xpath=in_list + '//*[@data-testid="list-card-composer-add-card-button"]')
 
     # 列表上的卡片（點它會打開卡片詳情視窗）
-    @staticmethod
-    def card(card_name: str) -> CoreLocator:
-        return  CoreLocator(name=card_name, xpath=f'//*[@data-testid="card-name" and contains(text(), "{card_name}")]')
+    card = CoreLocator(name='{card_name}', xpath='//*[@data-testid="card-name" and contains(text(), "{card_name}")]')
 
     # ===== 列表：讀取、修改名稱 =====
     # 列表標題 <h2 data-testid="list-name">：點它才會進入編輯（textarea 被 h2 蓋住，直接點 textarea 點不到）
-    @staticmethod
-    def list_title(list_name: str) -> CoreLocator:
-        return CoreLocator(name=f'list_title({list_name})',
-                           xpath=BoardDetailLocator._list_scope(list_name) + '//*[@data-testid="list-name"]')
+    list_title = CoreLocator(name='list_title({list_name})', xpath=in_list + '//*[@data-testid="list-name"]')
 
     # 列表標題的編輯框：aria-label 就是目前的列表名稱
-    @staticmethod
-    def list_title_textarea(list_name: str) -> CoreLocator:
-        return CoreLocator(name=f'list_title_textarea({list_name})',
-                           xpath=BoardDetailLocator._list_scope(list_name) + '//*[@data-testid="list-name-textarea"]')
+    list_title_textarea = CoreLocator(name='list_title_textarea({list_name})', xpath=in_list + '//*[@data-testid="list-name-textarea"]')
 
     # ===== 列表：封存（先註解） =====
     # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解
@@ -113,10 +88,7 @@ class BoardDetailLocator:
     #   - 改用「彈窗裡唯一沒有 aria-label 的按鈕」定位的話，Trello 改版在彈窗加按鈕就會點錯
     # 封存流程最後一定要按這個確認按鈕，所以前面的「…」列表動作、「封存這個列表」也一併註解
     # # 列表右上角「…」列表動作
-    # @staticmethod
-    # def list_edit_menu_button(list_name: str) -> CoreLocator:
-    #     return CoreLocator(name=f'list_edit_menu({list_name})',
-    #                        xpath=BoardDetailLocator._list_scope(list_name) + '//*[@data-testid="list-edit-menu-button"]')
+    # list_edit_menu_button = CoreLocator(name='list_edit_menu({list_name})', xpath=in_list + '//*[@data-testid="list-edit-menu-button"]')
     #
     # list_archive_button = CoreLocator(name='list_archive', xpath='//*[@data-testid="list-actions-archive-list-button"]')
     # # 「封存列表」確認按鈕：同一個彈窗裡另外兩個按鈕（返回、關閉）都有 aria-label，所以用「沒有 aria-label 的按鈕」定位
@@ -133,7 +105,7 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
     def wait_board_loaded(self, board_name):
         # find_element 預設會等元素出現（visible）
         # 1. 上方顯示看板名稱：代表進入的是剛建立的這個看板
-        self._driver.find_element(BoardDetailLocator.board_name_display(board_name))
+        self._driver.find_element(BoardDetailLocator.board_name_display.dump(board_name=board_name))
         # 2. 新看板沒有列表，載入完成後會自動打開「新增列表」輸入框；看板名稱會比輸入框早出現，所以兩個都要等
         self._driver.find_element(BoardDetailLocator.input_list_name)
 
@@ -166,23 +138,23 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
 
     def wait_list_saved(self, list_name):
         # find_element 預設會等元素出現（visible），出現就代表列表已換成正式 ID
-        self._driver.find_element(BoardDetailLocator.saved_list(list_name))
+        self._driver.find_element(BoardDetailLocator.saved_list.dump(list_name=list_name))
 
     def wait_list_name_gone(self, list_name):
         # 等畫面上不再有這個名稱的列表（例如改名後等舊名稱消失）
         # 改名送出後畫面會先顯示新名稱，伺服器回應後再重新渲染，中間可能短暫還看得到舊名稱，所以要等，不能立刻檢查
-        self._driver.find_element(BoardDetailLocator.saved_list(list_name), wait_until_element=False).wait_hidden()
+        self._driver.find_element(BoardDetailLocator.saved_list.dump(list_name=list_name), wait_until_element=False).wait_hidden()
 
     def wait_card_saved(self, list_name, card_name):
         # find_element 預設會等元素出現（visible），出現就代表卡片已換成正式 ID
-        self._driver.find_element(BoardDetailLocator.saved_card(list_name, card_name))
+        self._driver.find_element(BoardDetailLocator.saved_card.dump(list_name=list_name, card_name=card_name))
 
     # ===== 給 verify 用：讀取畫面狀態，不做判斷（assert 寫在 Service 層） =====
     def wait_board_name_shown(self, board_name):
         # 等上方顯示的看板名稱變成 board_name，最多等預設 timeout；等不到不拋錯（由 Service 讀實際文字後 assert，錯誤訊息比較清楚）
         # 剛進看板頁時名稱區塊已經出現但文字還是空的，不等的話會讀到空字串
         try:
-            self._driver.find_element(BoardDetailLocator.board_name_display(board_name))
+            self._driver.find_element(BoardDetailLocator.board_name_display.dump(board_name=board_name))
         except PlaywrightTimeoutError:
             pass
 
@@ -192,11 +164,11 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
 
     def is_list_saved(self, list_name):
         # 畫面上是否有這個列表，而且已換成正式 ID（已存到伺服器）
-        return self._driver.find_element(BoardDetailLocator.saved_list(list_name), wait_until_element=False).is_visible()
+        return self._driver.find_element(BoardDetailLocator.saved_list.dump(list_name=list_name), wait_until_element=False).is_visible()
 
     def is_card_saved(self, list_name, card_name):
         # 指定列表裡是否有這張卡片，而且已換成正式 ID（已存到伺服器）
-        return self._driver.find_element(BoardDetailLocator.saved_card(list_name, card_name), wait_until_element=False).is_visible()
+        return self._driver.find_element(BoardDetailLocator.saved_card.dump(list_name=list_name, card_name=card_name), wait_until_element=False).is_visible()
 
     def is_list_composer_open(self):
         # 「新增列表」輸入框是否已經打開（不等待，直接看現在的狀態）
@@ -206,24 +178,24 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
     def is_card_composer_open_in_list(self, list_name):
         # 指定列表的「新增卡片」輸入框是否已經打開（不等待，直接看現在的狀態）
         # 連續新增卡片時，送出後輸入框會保持打開、外層「新增卡片」按鈕會被隱藏，這時不用再點外層按鈕
-        return self._driver.find_element(BoardDetailLocator.input_card_name_in_list(list_name), wait_until_element=False).is_visible()
+        return self._driver.find_element(BoardDetailLocator.input_card_name_in_list.dump(list_name=list_name), wait_until_element=False).is_visible()
 
     def add_new_card_title_in_list(self, list_name):
-        self._driver.find_element(BoardDetailLocator.add_new_card_button_title_in_list(list_name)).click()
+        self._driver.find_element(BoardDetailLocator.add_new_card_button_title_in_list.dump(list_name=list_name)).click()
 
     def input_card_name_in_list(self, list_name, card_name, timeout=None):
-        self._driver.find_element(BoardDetailLocator.input_card_name_in_list(list_name), timeout=timeout).fill(card_name)
+        self._driver.find_element(BoardDetailLocator.input_card_name_in_list.dump(list_name=list_name), timeout=timeout).fill(card_name)
 
     def add_new_card_in_list(self, list_name, timeout=None):
-        self._driver.find_element(BoardDetailLocator.add_new_card_button_in_list(list_name), timeout=timeout).click()
+        self._driver.find_element(BoardDetailLocator.add_new_card_button_in_list.dump(list_name=list_name), timeout=timeout).click()
 
     def click_card(self, card_name):
         # 點列表上的卡片，會打開卡片詳情視窗（之後的操作在 CardDetailOperator）
-        self._driver.find_element(BoardDetailLocator.card(card_name=card_name)).click()
+        self._driver.find_element(BoardDetailLocator.card.dump(card_name=card_name)).click()
 
     def wait_card_removed(self, list_name, card_name):
         # 等卡片從列表上消失（find_element 預設是等「出現」，這裡要等「消失」，所以關掉預設等待、改用 wait_hidden）
-        self._driver.find_element(BoardDetailLocator.saved_card(list_name, card_name), wait_until_element=False).wait_hidden()
+        self._driver.find_element(BoardDetailLocator.saved_card.dump(list_name=list_name, card_name=card_name), wait_until_element=False).wait_hidden()
 
     # ===== 看板：修改名稱 =====
     def input_board_title(self, new_board_name):
@@ -232,7 +204,7 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
         self._driver.find_element(BoardDetailLocator.board_name_input).fill(new_board_name)
         self._driver.press_key("Enter")
         # 等上方顯示新名稱，代表已儲存
-        self._driver.find_element(BoardDetailLocator.board_name_display(new_board_name))
+        self._driver.find_element(BoardDetailLocator.board_name_display.dump(board_name=new_board_name))
 
     # ===== 看板：刪除（先註解） =====
     # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardDetailLocator 的說明）
@@ -256,19 +228,19 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
     # ===== 列表：讀取、修改名稱 =====
     def get_list_title_text(self, list_name):
         # 讀取列表標題顯示的文字
-        return self._driver.find_element(BoardDetailLocator.list_title(list_name)).get_text_content()
+        return self._driver.find_element(BoardDetailLocator.list_title.dump(list_name=list_name)).get_text_content()
 
     def input_list_title(self, list_name, new_list_name):
         # 點列表標題 → 變成編輯框 → 輸入新名稱 → Enter 儲存
-        self._driver.find_element(BoardDetailLocator.list_title(list_name)).click()
-        self._driver.find_element(BoardDetailLocator.list_title_textarea(list_name)).fill(new_list_name)
+        self._driver.find_element(BoardDetailLocator.list_title.dump(list_name=list_name)).click()
+        self._driver.find_element(BoardDetailLocator.list_title_textarea.dump(list_name=list_name)).fill(new_list_name)
         # 輸入後編輯框的 aria-label 會變成新名稱，原本的定位就找不到了，所以 Enter 用鍵盤按，不從元素按
         self._driver.press_key("Enter")
 
     # ===== 列表：封存（先註解） =====
     # 沒有 data-testid，改用它們跟旁邊按鈕的相對位置來定位，但容易壞先註解（見 BoardDetailLocator 的說明）
     # def click_list_edit_menu(self, list_name):
-    #     self._driver.find_element(BoardDetailLocator.list_edit_menu_button(list_name)).click()
+    #     self._driver.find_element(BoardDetailLocator.list_edit_menu_button.dump(list_name=list_name)).click()
     #
     # def click_list_archive(self):
     #     self._driver.find_element(BoardDetailLocator.list_archive_button).click()
@@ -278,4 +250,4 @@ class BoardDetailOperator(CorePage[PlaywrightDriver]):
     #
     # def wait_list_removed(self, list_name):
     #     # 等列表從看板上消失（find_element 預設是等「出現」，這裡要等「消失」，所以關掉預設等待、改用 wait_hidden）
-    #     self._driver.find_element(BoardDetailLocator.saved_list(list_name), wait_until_element=False).wait_hidden()
+    #     self._driver.find_element(BoardDetailLocator.saved_list.dump(list_name=list_name), wait_until_element=False).wait_hidden()

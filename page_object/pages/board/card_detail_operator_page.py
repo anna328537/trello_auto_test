@@ -40,16 +40,11 @@ class CardDetailLocator:
 
     # ===== 標籤 =====
     # 標籤彈窗裡每個顏色是一個 checkbox，用 data-color（green、yellow、orange、red、purple、blue）選顏色，不受語言影響
-    @staticmethod
-    def label_checkbox(color: str) -> CoreLocator:
-        return CoreLocator(name=f'label_checkbox({color})',
-                           xpath=f'//label[@data-testid="clickable-checkbox"][.//span[@data-testid="card-label" and @data-color="{color}"]]')
+    # {color} 是預留的位置，使用時用 dump(color=...) 帶入顏色
+    label_checkbox = CoreLocator(name='label_checkbox({color})', xpath='//label[@data-testid="clickable-checkbox"][.//span[@data-testid="card-label" and @data-color="{color}"]]')
 
     # 加上標籤後，卡片視窗會出現標籤區塊，裡面有該顏色的標籤
-    @staticmethod
-    def card_back_label(color: str) -> CoreLocator:
-        return CoreLocator(name=f'card_back_label({color})',
-                           xpath=f'//*[@data-testid="card-back-labels-container"]//*[@data-testid="card-label" and @data-color="{color}"]')
+    card_back_label = CoreLocator(name='card_back_label({color})', xpath='//*[@data-testid="card-back-labels-container"]//*[@data-testid="card-label" and @data-color="{color}"]')
 
     # ===== 日期 =====
     # 「期限」的日期欄位，格式 YYYY/M/D
@@ -120,13 +115,13 @@ class CardDetailOperator(CorePage[PlaywrightDriver]):
 
     # ===== 標籤 =====
     def click_label_checkbox(self, color):
-        self._driver.find_element(CardDetailLocator.label_checkbox(color)).click()
+        self._driver.find_element(CardDetailLocator.label_checkbox.dump(color=color)).click()
 
     def close_label_popover(self, color):
         # 標籤彈窗是從「新增至卡片」選單點進去的：按 Esc 會關掉標籤彈窗，但可能回到「新增至卡片」選單
         # 1. 按 Esc，等剛才點的標籤選項消失，確認標籤彈窗關了
         self._driver.press_key("Escape")
-        self._driver.find_element(CardDetailLocator.label_checkbox(color), wait_until_element=False).wait_hidden()
+        self._driver.find_element(CardDetailLocator.label_checkbox.dump(color=color), wait_until_element=False).wait_hidden()
         # 2. 如果回到了「新增至卡片」選單，再按一次 Esc 關掉它；不然下一次 Esc 只會關選單，卡片視窗關不掉
         menu_item = self._driver.find_element(CardDetailLocator.card_back_labels_button, wait_until_element=False)
         if menu_item.is_visible():
@@ -136,7 +131,7 @@ class CardDetailOperator(CorePage[PlaywrightDriver]):
     def is_card_back_label_visible(self, color):
         # 卡片視窗的標籤區塊裡是否有這個顏色的標籤（find_element 預設會等元素 visible，等不到就回傳 False）
         try:
-            self._driver.find_element(CardDetailLocator.card_back_label(color))
+            self._driver.find_element(CardDetailLocator.card_back_label.dump(color=color))
             return True
         except Exception:
             return False
