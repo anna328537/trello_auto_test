@@ -67,8 +67,9 @@ json.dump(secrets, open('config/token.json', 'w'))
                         '''
                     }
                     junit 'test-results/junit.xml'         // 在 Jenkins 頁面顯示通過、失敗的測試
-                    sh '/opt/allure/bin/allure generate allure-results -o allure-report --clean --single-file'
-                    archiveArtifacts 'allure-report/index.html'  // 讓報告可以從 Jenkins 頁面下載
+                    // 產生 Allure 報告，直接在 Jenkins 頁面打開（要先裝 Allure 外掛）
+                    // 'allure' 是 Manage Jenkins → Tools 裡設定的名稱，要一模一樣
+                    allure commandline: 'allure', includeProperties: false, results: [[path: 'allure-results']]
                 }
             }
         }

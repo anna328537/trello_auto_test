@@ -41,7 +41,19 @@ docker run -d --name jenkins -p 127.0.0.1:8080:8080 -v jenkins_home:/var/jenkins
 
 ID 要一模一樣，`Jenkinsfile` 會用這個名稱去找。
 
-## 4. 建立 job
+## 4. 設定 Allure 報告
+
+讓報告可以直接在 Jenkins 頁面打開，只要設定一次。
+
+1. 打開 <http://localhost:8080/manage/pluginManager/available>，搜尋 `Allure`，勾選後按 **Install**，等它顯示成功
+2. 打開 <http://localhost:8080/manage/configureTools/>，找到 **Allure 安裝**，按 **新增Allure**（英文介面是 Add Allure）
+3. 設定這三項：
+   - 名稱（Name）：`allure`，全小寫，`Jenkinsfile` 會用這個名稱去找
+   - 自動安裝（Install automatically）：取消勾選
+   - 安裝目錄（Home）：`/opt/allure`，`Dockerfile` 已經把 Allure 裝在這裡，不用再下載
+4. 按 **Save**
+
+## 5. 建立 job
 
 1. 首頁按 **New Item**，名稱填 `trello-api-tests`，選 **Pipeline**，按 **OK**
 2. 在 **Pipeline** 區塊填：
@@ -52,13 +64,15 @@ ID 要一模一樣，`Jenkinsfile` 會用這個名稱去找。
    - Script Path：`Jenkinsfile`
 3. 按 **Save**，再按 **Build Now**
 
-## 5. 看結果
+## 6. 看結果
 
 點進左邊的執行編號（例如 `#1`）：
 
 - **Console Output**：完整的執行過程，失敗時先看這裡
 - **Test Result**：每個測試通過或失敗
-- **Build Artifacts**：下載 `index.html` 後打開，就是 Allure 報告。請先下載再開，直接在 Jenkins 裡開會因為安全限制變成空白
+- **Allure Report**：直接打開 Allure 報告
+
+跑過兩次以上，報告首頁的 **Trend** 會出現趨勢圖，可以比較每次通過和失敗的數量。
 
 ## 常用指令
 
